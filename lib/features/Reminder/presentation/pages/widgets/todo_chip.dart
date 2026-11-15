@@ -20,6 +20,13 @@ class TodoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.onSurface;
 
+    String displayText = todo.title;
+    if (todo.icon != null && todo.icon!.isNotEmpty) {
+      displayText = '${todo.icon} $displayText';
+    } else if (todo.time != null) {
+      displayText = '${todo.time} $displayText';
+    }
+
     return GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -37,7 +44,7 @@ class TodoChip extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(left: 4),
           child: Text(
-            todo.time != null ? '${todo.time} ${todo.title}' : todo.title,
+            displayText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

@@ -1,16 +1,10 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-
+import 'package:flutter/foundation.dart';
 import '../models/todo_item.dart';
-
-// import 'package:edunest_app/features/Reminder/presentation/pages/app.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
-/// Everything about local push reminders lives here — nothing else in
-/// the app touches flutter_local_notifications directly. A screen just
-/// calls NotificationService.scheduleForTodo(todo) or .cancelForTodo(id)
-/// after saving/deleting a task in Firestore.
 class NotificationService {
   NotificationService._();
 
@@ -19,15 +13,17 @@ class NotificationService {
 
   static bool _initialized = false;
 
-  /// Call once at app startup (see main.dart). Sets up the notification
-  /// channel, requests permission, and configures the local timezone so
-  /// scheduled times fire at the correct wall-clock time on the device.
   static Future<void> init() async {
     if (_initialized) return;
 
     tz_data.initializeTimeZones();
-    final timezone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(timezone.identifier));
+    try {
+      final timezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timezone.identifier));
+    } catch (e) {
+      debugPrint('Could not get local timezone: $e');
+      tz.setLocalLocation(tz.getLocation('UTC')); // Fallback
+    }
 
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosInit = DarwinInitializationSettings(
@@ -43,59 +39,67 @@ class NotificationService {
       ),
     );
 
-    // Android 13+ requires this explicit runtime permission request.
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
+    // សុំសិទ្ធិ Android 13+ ពេលចាប់ផ្ដើមកម្មវិធី
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin != null) {
+      await androidPlugin.requestNotificationsPermission();
+      // សុំសិទ្ធិ Exact Alarm សម្រាប់ Android 14+
+      await androidPlugin.requestExactAlarmsPermission();
+    }
 
     _initialized = true;
   }
 
-  /// Schedules (or re-schedules, since the id is stable per todo) a
-  /// notification for the given task at its stored `time`. Does nothing
-  /// if the task has no reminder enabled or no time set.
   static Future<void> scheduleForTodo(TodoItem todo) async {
     await cancelForTodo(todo);
     if (!todo.shouldScheduleReminder) return;
 
     final scheduledDate = _resolveScheduledDate(todo);
-    if (scheduledDate == null) return; // couldn't parse the time string
+    if (scheduledDate == null) {
+      debugPrint('Notification skipped: Could not parse time for ${todo.title}');
+      return;
+    }
 
-    // Don't schedule reminders that are already in the past.
-    if (scheduledDate.isBefore(DateTime.now())) return;
+    if (scheduledDate.isBefore(DateTime.now())) {
+      debugPrint('Notification skipped: Scheduled time is in the past (${todo.title})');
+      return;
+    }
 
-    await _plugin.zonedSchedule(
-      id: todo.notificationId,
-      title: todo.title,
-      body: todo.time != null ? 'Scheduled for ${todo.time}' : 'Task reminder',
-      scheduledDate: tz.TZDateTime.from(scheduledDate, tz.local),
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'todo_reminders',
-          'Task reminders',
-          channelDescription: 'Reminders for tasks in your calendar',
-          importance: Importance.high,
-          priority: Priority.high,
+    try {
+      await _plugin.zonedSchedule(
+        id: todo.notificationId,
+        title: todo.title,
+        body: todo.time != null ? 'Scheduled for ${todo.time}' : 'Task reminder',
+        scheduledDate: tz.TZDateTime.from(scheduledDate, tz.local),
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'todo_reminders_channel',
+            'Task reminders',
+            channelDescription: 'Reminders for your tasks',
+            importance: Importance.max,
+            priority: Priority.high,
+            playSound: true,
+            enableVibration: true,
+          ),
+          iOS: DarwinNotificationDetails(),
         ),
-        iOS: DarwinNotificationDetails(),
-      ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-    );
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+      debugPrint('Successfully scheduled notification for: ${todo.title} at $scheduledDate');
+    } catch (e) {
+      debugPrint('Error scheduling notification: $e');
+    }
   }
 
   static Future<void> cancelForTodo(TodoItem todo) {
     return _plugin.cancel(id: todo.notificationId);
   }
 
+  // 👉 បន្ថែម Method នេះចូលទីនេះដើម្បីដោះស្រាយ Error ក្រហម
   static Future<void> cancelById(String todoId) {
     return _plugin.cancel(id: todoId.hashCode & 0x7FFFFFFF);
   }
-
-  /// Parses todo.date + todo.time (e.g. "5:30am", "17:30", "9pm") into a
-  /// concrete DateTime. Returns null if the time string can't be parsed —
-  /// callers should just skip scheduling in that case rather than crash.
   static DateTime? _resolveScheduledDate(TodoItem todo) {
     final raw = todo.time?.trim().toLowerCase();
     if (raw == null || raw.isEmpty) return null;
@@ -112,7 +116,7 @@ class NotificationService {
     if (meridiem == 'am' && hour == 12) hour = 0;
     if (hour > 23 || minute > 59) return null;
 
-    return DateTime(
+    return DateTime(    
       todo.date.year,
       todo.date.month,
       todo.date.day,
