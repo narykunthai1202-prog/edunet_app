@@ -4,8 +4,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/message_model.dart';
 
-// Color of YOUR sent messages (plum, matches the mic button)
-const Color _kSentColor = Color(0xFF6B4A5B);
 // Color of the double-check when the message was seen
 const Color _kSeenTick = Color(0xFFF2C6D6);
 

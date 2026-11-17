@@ -199,7 +199,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                       height: 46,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF8B7FF5).withOpacity(0.18)
+                            ? const Color(0xFF8B7FF5).withValues(alpha: 0.18)
                             : const Color(0xFFF3F4F8),
                         shape: BoxShape.circle,
                         border: isSelected
@@ -504,7 +504,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                             height: 38,
                             decoration: BoxDecoration(
                               color: isSel
-                                  ? const Color(0xFF8B7FF5).withOpacity(0.2)
+                                  ? const Color(0xFF8B7FF5).withValues(alpha: 0.2)
                                   : const Color(0xFFF3F4F8),
                               shape: BoxShape.circle,
                               border: isSel
@@ -683,7 +683,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),
@@ -745,7 +745,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),
@@ -910,7 +910,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                             ),
                             decoration: BoxDecoration(
                               color: _selectedTime != null
-                                  ? const Color(0xFF8B7FF5).withOpacity(0.12)
+                                  ? const Color(0xFF8B7FF5).withValues(alpha: 0.12)
                                   : const Color(0xFFF4F5F9),
                               borderRadius: BorderRadius.circular(20),
                               border: _selectedTime != null
@@ -980,7 +980,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                                 const Spacer(),
                                 Switch(
                                   value: _hasReminder,
-                                  activeColor: const Color(0xFF8B7FF5),
+                                  activeThumbColor: const Color(0xFF8B7FF5),
                                   onChanged: (val) {
                                     setState(() => _hasReminder = val);
                                   },
@@ -1061,7 +1061,7 @@ class _AddEditTodoSheetState extends State<AddEditTodoSheet> {
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),

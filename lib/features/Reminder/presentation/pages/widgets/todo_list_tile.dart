@@ -68,7 +68,7 @@ class TodoListTile extends StatelessWidget {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: todo.color.withOpacity(0.14),
+                      color: todo.color.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
