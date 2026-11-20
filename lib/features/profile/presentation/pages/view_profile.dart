@@ -240,12 +240,23 @@ class _ViewProfileState extends State<ViewProfile> {
                             followercount: user.followers.length,
                             followingcount: user.following.length,
                             usernickname: user.nickname,
-                            ontapfollower: () => Navigator.push(
+                            onTapFollowers: () => Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) => FollowPage(
                                   followers: user.followers,
                                   following: user.following,
+                                  initialIndex: 0,
+                                ),
+                              ),
+                            ),
+                            onTapFollowing: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => FollowPage(
+                                  followers: user.followers,
+                                  following: user.following,
+                                  initialIndex: 1,
                                 ),
                               ),
                             ),

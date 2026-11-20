@@ -177,12 +177,23 @@ bool get _canViewAbout {
                   followingcount: user.following.length,
                   userId: user.uid,
 
-                  ontap: () => Navigator.push(
+                  onTapFollowers: () => Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => FollowPage(
                         followers: user.followers,
                         following: user.following,
+                        initialIndex: 0,
+                      ),
+                    ),
+                  ),
+                  onTapFollowing: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => FollowPage(
+                        followers: user.followers,
+                        following: user.following,
+                        initialIndex: 1,
                       ),
                     ),
                   ),

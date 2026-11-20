@@ -15,7 +15,8 @@ class OtherUserInfo extends StatefulWidget {
   final String usernickname;
   final String major;
   final void Function()? onpressed;
-  final void Function()? ontap;
+  final VoidCallback? onTapFollowers;
+  final VoidCallback? onTapFollowing;
 
   final bool isfollow;
   final bool isFollowedByUser;
@@ -38,7 +39,8 @@ class OtherUserInfo extends StatefulWidget {
     required this.postcount,
     required this.followercount,
     required this.followingcount,
-    required this.ontap,
+    required this.onTapFollowers,
+    required this.onTapFollowing,
     required this.userId,
   });
 
@@ -207,7 +209,8 @@ class _OtherUserInfoState extends State<OtherUserInfo> {
             postCount: widget.postcount,
             followerCount: widget.followercount,
             followingCount: widget.followingcount,
-            ontap: widget.ontap,
+            onFollowersTap: widget.onTapFollowers,
+            onFollowingTap: widget.onTapFollowing,
           ),
         ],
       ),

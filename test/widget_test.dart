@@ -1,29 +1,58 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-//import 'package:edunest_app/app.dart';
+import 'package:edunest_app/features/profile/presentation/components/profile_stats.dart';
+import 'package:edunest_app/features/profile/presentation/pages/follow_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    // await tester.pumpWidget(const MyApp());
+  testWidgets('profile stats open only the selected relationship list', (
+    tester,
+  ) async {
+    var followerTaps = 0;
+    var followingTaps = 0;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              ProfileStats(
+                postCount: 3,
+                followerCount: 5,
+                followingCount: 7,
+                onFollowersTap: () => followerTaps++,
+                onFollowingTap: () => followingTaps++,
+              ),
+              const Text('Profile page'),
+            ],
+          ),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Followers'));
+    expect(followerTaps, 1);
+    expect(followingTaps, 0);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Following'));
+    expect(followerTaps, 1);
+    expect(followingTaps, 1);
+
+    await tester.tap(find.text('Posts'));
+    expect(followerTaps, 1);
+    expect(followingTaps, 1);
+    expect(find.text('Profile page'), findsOneWidget);
+  });
+
+  testWidgets('following list can open on its tab', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: FollowPage(followers: [], following: [], initialIndex: 1),
+      ),
+    );
+
+    final tabController = DefaultTabController.of(
+      tester.element(find.byType(TabBar)),
+    );
+    expect(tabController.index, 1);
   });
 }

@@ -191,8 +191,9 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> completeProfile({
     required String name,
-    required String major,
-    required String university,
+  required String university,
+  required String branch,
+  required String major,
   }) async {
     final user = _currentUser;
     if (user == null) {

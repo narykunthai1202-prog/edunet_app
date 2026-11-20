@@ -15,7 +15,8 @@ class UserInfo extends StatefulWidget {
   final int followercount;
   final int followingcount;
   final String usernickname;
-  final void Function()? ontapfollower;
+  final VoidCallback? onTapFollowers;
+  final VoidCallback? onTapFollowing;
   final void Function()? ontapeditprofile;
 
   const UserInfo({
@@ -27,7 +28,8 @@ class UserInfo extends StatefulWidget {
     required this.postcount,
     required this.followercount,
     required this.followingcount,
-    required this.ontapfollower,
+    required this.onTapFollowers,
+    required this.onTapFollowing,
     required this.usermajor,
     required this.usernickname,
     required this.ontapeditprofile,
@@ -234,7 +236,8 @@ class _UserInfoState extends State<UserInfo> {
             postCount: widget.postcount,
             followerCount: widget.followercount,
             followingCount: widget.followingcount,
-            ontap: widget.ontapfollower,
+            onFollowersTap: widget.onTapFollowers,
+            onFollowingTap: widget.onTapFollowing,
           ),
         ],
       ),

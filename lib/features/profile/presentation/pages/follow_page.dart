@@ -1,3 +1,4 @@
+import 'package:edunest_app/features/profile/domain/entities/profile_user.dart';
 import 'package:edunest_app/features/profile/presentation/components/user_tile.dart';
 import 'package:edunest_app/features/profile/presentation/cubits/profile_cubit.dart';
 import 'package:flutter/material.dart';
@@ -6,12 +7,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class FollowPage extends StatelessWidget {
   final List<String> followers;
   final List<String> following;
-  const new({super.key, required this.followers, required this.following});
+  final int initialIndex;
+
+  const FollowPage({
+    super.key,
+    required this.followers,
+    required this.following,
+    this.initialIndex = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 2,
+      initialIndex: initialIndex,
       child: Scaffold(
         appBar: AppBar(
           bottom: TabBar(
@@ -47,26 +56,20 @@ class FollowPage extends StatelessWidget {
             itemBuilder: (context, index) {
               //get each uid
               final uid = uids[index];
-              return FutureBuilder(
+              return FutureBuilder<ProfileUser?>(
                 future: context.read<ProfileCubit>().getUserProfile(uid),
                 builder: (context, snapshot) {
-                  //user loaded
-                  if (snapshot.hasData) {
-                    final user = snapshot.data;
-                    if (snapshot.hasData && user != null) {
-                      return UserTile(user: user);
-                    }
-                    return const ListTile(title: Text('User not found...'));
+                  if (snapshot.hasError) {
+                    return const ListTile(title: Text('Unable to load user'));
                   }
-                  //loading
-                  else if (snapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return ListTile(title: Text('Loading'));
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const SizedBox.shrink();
                   }
-                  //not found ...
-                  else {
-                    return ListTile(title: Text('User not found...'));
-                  }
+
+                  final user = snapshot.data;
+                  return user == null
+                      ? const SizedBox.shrink()
+                      : UserTile(user: user);
                 },
               );
             },

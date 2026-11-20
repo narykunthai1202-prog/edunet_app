@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -65,8 +66,6 @@ class AccountStatusRepo {
       throw Exception('No authenticated user found.');
     }
 
-    final uid = user.uid;
-
     // 1. Re-authenticate before sensitive deletion
     final isGoogleUser = user.providerData
         .any((p) => p.providerId == 'google.com');
@@ -75,13 +74,18 @@ class AccountStatusRepo {
       final googleSignIn = GoogleSignIn.instance;
       final googleAccount = await googleSignIn.authenticate();
       final idToken = googleAccount.authentication.idToken;
-      if (idToken != null) {
-        final credential = GoogleAuthProvider.credential(idToken: idToken);
-        await user.reauthenticateWithCredential(credential);
+      if (idToken == null) {
+        throw Exception('Google re-authentication did not return an ID token.');
       }
+      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      await user.reauthenticateWithCredential(credential);
     } else if (currentPassword != null && currentPassword.isNotEmpty) {
+      final email = user.email;
+      if (email == null || email.isEmpty) {
+        throw Exception('No email address is associated with this account.');
+      }
       final credential = EmailAuthProvider.credential(
-        email: user.email!,
+        email: email,
         password: currentPassword,
       );
       await user.reauthenticateWithCredential(credential);
@@ -91,47 +95,12 @@ class AccountStatusRepo {
       );
     }
 
-    // 2. Cascade delete all posts owned by this user
-    final userPosts = await _firestore
-        .collection('posts')
-        .where('userId', isEqualTo: uid)
-        .get();
-
-    for (final doc in userPosts.docs) {
-      await doc.reference.delete();
+    await user.getIdToken(true);
+    final result = await FirebaseFunctions.instanceFor(
+      region: 'us-central1',
+    ).httpsCallable('deleteAccountData').call();
+    if (result.data is! Map || result.data['success'] != true) {
+      throw Exception('The account deletion service did not confirm deletion.');
     }
-
-    // 3. Cascade delete notifications for and from this user
-    final receivedNotifications = await _firestore
-        .collection('notifications')
-        .where('receiverId', isEqualTo: uid)
-        .get();
-    for (final doc in receivedNotifications.docs) {
-      await doc.reference.delete();
-    }
-
-    final sentNotifications = await _firestore
-        .collection('notifications')
-        .where('senderId', isEqualTo: uid)
-        .get();
-    for (final doc in sentNotifications.docs) {
-      await doc.reference.delete();
-    }
-
-    // 4. Delete blocked subcollection
-    final blockedDocs = await _firestore
-        .collection('users')
-        .doc(uid)
-        .collection('blocked')
-        .get();
-    for (final doc in blockedDocs.docs) {
-      await doc.reference.delete();
-    }
-
-    // 5. Delete Firestore user document
-    await _firestore.collection('users').doc(uid).delete();
-
-    // 6. Delete Firebase Auth user
-    await user.delete();
   }
 }
