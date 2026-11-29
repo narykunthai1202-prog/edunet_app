@@ -36,15 +36,15 @@ class ChatPalette {
         canvas: AppColors.darkBackground,
         surface: AppColors.darkCard,
         rose: AppColors.darkPrimary,
-        mauve: AppColors.secondary,
+        mauve: AppColors.darkPrimaryLight,
         plum: AppColors.darkPrimary,
         ink: AppColors.darkTextPrimary,
         muted: AppColors.darkTextSecondary,
         border: AppColors.darkDivider,
-        unreadSurface: Color(0xFF33232A),
+        unreadSurface: Color(0xFF1A3B63),
         onSelected: Colors.white,
         headerGradient: LinearGradient(
-          colors: [Color(0xFF382531), Color(0xFF261A22)],
+          colors: [Color(0xFF0F243E), Color(0xFF163254)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -52,17 +52,21 @@ class ChatPalette {
     }
 
     return const ChatPalette._(
-      canvas: AppColors.background,
-      surface: AppColors.surface,
-      rose: AppColors.primary,
-      mauve: AppColors.secondary,
-      plum: AppColors.primaryDark,
-      ink: AppColors.textPrimary,
+      canvas: AppColors.white,
+      surface: AppColors.lightBlue,
+      rose: AppColors.navyBlue,
+      mauve: Color(0xFF2A5994),
+      plum: AppColors.navyBlue,
+      ink: AppColors.darkSlate,
       muted: AppColors.textSecondary,
       border: AppColors.divider,
-      unreadSurface: AppColors.cardSubtle,
+      unreadSurface: Color(0xFFD6E4F0),
       onSelected: Colors.white,
-      headerGradient: AppColors.primaryGradient,
+      headerGradient: LinearGradient(
+        colors: [Color(0xFF153D70), Color(0xFF1E5194)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
     );
   }
 }

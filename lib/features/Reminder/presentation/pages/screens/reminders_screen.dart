@@ -43,14 +43,14 @@ class RemindersScreen extends StatelessWidget {
                     Icon(
                       Icons.notifications_none,
                       size: 48,
-                      color: Colors.grey.shade400,
+                      color: colors.onSurfaceVariant,
                     ),
                     const SizedBox(height: 12),
                     Text(
                       'No upcoming reminders.\nTurn on "Remind me" when adding '
                       'a task with a time and it will show up here.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade500),
+                      style: TextStyle(color: colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -76,7 +76,7 @@ class RemindersScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade600,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ),

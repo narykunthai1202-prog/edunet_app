@@ -7,6 +7,9 @@ class Post {
   final String userName;
   final String text;
   final List<String> imageUrls;
+  final String? videoUrl;
+  final String? videoThumbnailUrl;
+  final String? mediaType; // 'video' | 'image' | 'text'
   final DateTime timestamp;
   final List<String> likes;
   final List<Comment> comments;
@@ -23,6 +26,9 @@ class Post {
     required this.userName,
     required this.text,
     this.imageUrls = const [],
+    this.videoUrl,
+    this.videoThumbnailUrl,
+    this.mediaType,
     required this.timestamp,
     required this.likes,
     required this.comments,
@@ -34,8 +40,14 @@ class Post {
     this.deletedBy,
   });
 
+  bool get hasVideo => videoUrl != null && videoUrl!.trim().isNotEmpty;
+  bool get hasImages => imageUrls.isNotEmpty;
+
   Post copyWith({
     List<String>? imageUrls,
+    String? videoUrl,
+    String? videoThumbnailUrl,
+    String? mediaType,
     String? text,
     String? privacy,
     List<String>? taggedUserIds,
@@ -49,6 +61,9 @@ class Post {
       userName: userName,
       text: text ?? this.text,
       imageUrls: imageUrls ?? this.imageUrls,
+      videoUrl: videoUrl ?? this.videoUrl,
+      videoThumbnailUrl: videoThumbnailUrl ?? this.videoThumbnailUrl,
+      mediaType: mediaType ?? this.mediaType,
       timestamp: timestamp,
       likes: likes,
       comments: comments,
@@ -68,6 +83,9 @@ class Post {
       'name': userName,
       'text': text,
       'imageUrls': imageUrls,
+      'videoUrl': videoUrl,
+      'videoThumbnailUrl': videoThumbnailUrl,
+      'mediaType': mediaType ?? (hasVideo ? 'video' : (hasImages ? 'image' : 'text')),
       'timestamp': Timestamp.fromDate(timestamp),
       'likes': likes,
       'comments': comments.map((comment) => comment.toJson()).toList(),
@@ -117,12 +135,34 @@ class Post {
     }
     final String? deletedBy = json['deletedBy'] as String?;
 
+    final String? videoUrl = json['videoUrl'] as String?;
+    String? videoThumbnailUrl = json['videoThumbnailUrl'] as String?;
+    if ((videoThumbnailUrl == null || videoThumbnailUrl.isEmpty) &&
+        videoUrl != null &&
+        videoUrl.isNotEmpty) {
+      videoThumbnailUrl = videoUrl.replaceAll(RegExp(r'\.[a-zA-Z0-9]+$'), '.jpg');
+    }
+
+    String? mediaType = json['mediaType'] as String?;
+    if (mediaType == null) {
+      if (videoUrl != null && videoUrl.isNotEmpty) {
+        mediaType = 'video';
+      } else if (imageUrls.isNotEmpty) {
+        mediaType = 'image';
+      } else {
+        mediaType = 'text';
+      }
+    }
+
     return Post(
       id: json['id'] ?? '',
       userId: json['userId'] ?? '',
       userName: json['name'] ?? '',
       text: json['text'] ?? '',
       imageUrls: imageUrls,
+      videoUrl: videoUrl,
+      videoThumbnailUrl: videoThumbnailUrl,
+      mediaType: mediaType,
       timestamp: timestamp,
 
       // IMPORTANT: lowercase "likes"

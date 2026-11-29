@@ -40,9 +40,7 @@ class DayCell extends StatelessWidget {
     if (day == null) {
       return Container(
         constraints: const BoxConstraints(minHeight: 90),
-        decoration: BoxDecoration(
-          border: border,
-        ),
+        decoration: BoxDecoration(border: border),
       );
     }
 
@@ -52,20 +50,20 @@ class DayCell extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 90),
         padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 5),
-        decoration: BoxDecoration(
-          border: border,
-        ),
+        decoration: BoxDecoration(border: border),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: _buildDayNumber()),
+            Center(child: _buildDayNumber(context)),
             if (todos.isNotEmpty) ...[
               const SizedBox(height: 3),
               ...todos.map(
                 (todo) => TodoChip(
                   todo: todo,
-                  onTap: () => onEditTodo != null ? onEditTodo!(todo) : onOpenDay(),
-                  onLongPress: () => onDeleteTodo != null ? onDeleteTodo!(todo) : null,
+                  onTap: () =>
+                      onEditTodo != null ? onEditTodo!(todo) : onOpenDay(),
+                  onLongPress: () =>
+                      onDeleteTodo != null ? onDeleteTodo!(todo) : null,
                 ),
               ),
             ],
@@ -75,16 +73,17 @@ class DayCell extends StatelessWidget {
     );
   }
 
-  Widget _buildDayNumber() {
+  Widget _buildDayNumber(BuildContext context) {
     final currentDay = day!;
+    final colors = Theme.of(context).colorScheme;
 
     if (isSelected) {
       return Container(
         width: 28,
         height: 28,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E75E8), // Solid blue circle matching mockup
+        decoration: BoxDecoration(
+          color: colors.primary,
           shape: BoxShape.circle,
         ),
         child: Text(
@@ -98,9 +97,7 @@ class DayCell extends StatelessWidget {
       );
     }
 
-    final Color textColor = isSunday
-        ? const Color(0xFFE53935) // Clean red for Sunday
-        : const Color(0xFF1E232C); // Dark charcoal for weekdays
+    final Color textColor = isSunday ? colors.error : colors.onSurface;
 
     return Container(
       width: 28,

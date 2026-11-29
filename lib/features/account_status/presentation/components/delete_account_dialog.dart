@@ -45,8 +45,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
     try {
       await _repo.deleteAccount(
-        currentPassword:
-            _isGoogleUser ? null : _passwordController.text.trim(),
+        currentPassword: _isGoogleUser ? null : _passwordController.text.trim(),
       );
 
       if (!mounted) return;
@@ -104,7 +103,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: colorScheme.inversePrimary,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),
@@ -123,7 +122,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: Colors.red.shade700,
+                      color: isDark ? Colors.red.shade300 : Colors.red.shade700,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -142,7 +141,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w500,
-                  color: colorScheme.secondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 8),
@@ -153,12 +152,10 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                   hintText: 'Current Password',
                   hintStyle: TextStyle(
                     fontSize: 13,
-                    color: colorScheme.secondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   filled: true,
-                  fillColor: isDark
-                      ? const Color(0xFF242227)
-                      : colorScheme.surface,
+                  fillColor: colorScheme.surfaceContainerHighest,
                   prefixIcon: const Icon(Iconsax.lock, size: 18),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -195,7 +192,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                         'You will be prompted to re-authenticate with Google before deletion.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: colorScheme.inversePrimary,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -208,7 +205,10 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
               const SizedBox(height: 12),
               Text(
                 _errorMessage!,
-                style: const TextStyle(fontSize: 12, color: Colors.red),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.red.shade300 : Colors.red,
+                ),
               ),
             ],
           ],
@@ -219,12 +219,12 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
           onPressed: _isLoading ? null : () => Navigator.pop(context),
           child: Text(
             'Cancel',
-            style: TextStyle(color: colorScheme.secondary),
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
           ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
+            backgroundColor: Colors.red.shade700,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -252,13 +252,21 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('• ', style: TextStyle(color: Colors.red, fontSize: 13)),
+          Text(
+            '• ',
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.red.shade300
+                  : Colors.red,
+              fontSize: 13,
+            ),
+          ),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
                 fontSize: 12,
-                color: Theme.of(context).colorScheme.inversePrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),

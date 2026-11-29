@@ -48,7 +48,8 @@ class MonthGrid extends StatelessWidget {
   /// Only returns weeks that contain at least one day in [visibleMonth].
   List<List<DateTime?>> _buildGridWeeks() {
     final firstOfMonth = DateTime(visibleMonth.year, visibleMonth.month, 1);
-    final firstWeekday = firstOfMonth.weekday % 7; // Sunday = 0, Monday = 1, ...
+    final firstWeekday =
+        firstOfMonth.weekday % 7; // Sunday = 0, Monday = 1, ...
     final totalDays = _daysInMonth(visibleMonth);
 
     final totalSlots = firstWeekday + totalDays;
@@ -82,7 +83,7 @@ class MonthGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final weeks = _buildGridWeeks();
-    const gridLineColor = Color(0xFFEFF0F4);
+    final gridLineColor = Theme.of(context).colorScheme.outlineVariant;
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -102,10 +103,10 @@ class MonthGrid extends StatelessWidget {
                       onOpenDay: () {},
                       border: Border(
                         right: colIndex < 6
-                            ? const BorderSide(color: gridLineColor, width: 1.0)
+                            ? BorderSide(color: gridLineColor, width: 1.0)
                             : BorderSide.none,
                         bottom: rowIndex < weeks.length - 1
-                            ? const BorderSide(color: gridLineColor, width: 1.0)
+                            ? BorderSide(color: gridLineColor, width: 1.0)
                             : BorderSide.none,
                       ),
                     ),
@@ -128,10 +129,10 @@ class MonthGrid extends StatelessWidget {
                     todos: dayTodos,
                     border: Border(
                       right: colIndex < 6
-                          ? const BorderSide(color: gridLineColor, width: 1.0)
+                          ? BorderSide(color: gridLineColor, width: 1.0)
                           : BorderSide.none,
                       bottom: rowIndex < weeks.length - 1
-                          ? const BorderSide(color: gridLineColor, width: 1.0)
+                          ? BorderSide(color: gridLineColor, width: 1.0)
                           : BorderSide.none,
                     ),
                     onOpenDay: () {

@@ -206,15 +206,18 @@ class _UserTileState extends State<UserTile> {
 
                       const SizedBox(height: 4),
 
-                      Text(
-                        _user.email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colorScheme.onSurfaceVariant,
+                     if (_user.major.isNotEmpty)
+                        Text(
+                          _user.major,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colorScheme.onSurface.withValues(
+                              alpha: 0.6,
+                            ),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

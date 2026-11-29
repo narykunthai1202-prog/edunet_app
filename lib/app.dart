@@ -21,7 +21,6 @@ import 'package:edunest_app/core/cubits/theme_cubit.dart';
 import 'package:edunest_app/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:edunest_app/themes/dark_mode.dart';
 import 'package:edunest_app/themes/light_mode.dart';
-import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -105,22 +104,14 @@ class _MyAppState extends State<MyApp> {
         ),
       ],
 
-      child: BlocBuilder<ThemeCubit, ThemeMode>(
-        builder: (context, themeMode) => MaterialApp(
-          useInheritedMediaQuery: true,
-          locale: DevicePreview.locale(context),
-          builder: (context, child) {
-            // Combines DevicePreview builder and lets Zego navigator key inject properly
-            child = DevicePreview.appBuilder(context, child);
-            return child;
-          },
-          navigatorKey: navigatorKey, // Allows Zego call screens to open cleanly
-          debugShowCheckedModeBanner: false,
-          theme: lightMode,
-          darkTheme: darkMode,
-          themeMode: themeMode,
-
-          home: BlocConsumer<AuthCubit, AuthState>(
+     child: BlocBuilder<ThemeCubit, ThemeMode>(
+  builder: (context, themeMode) => MaterialApp(
+    navigatorKey: navigatorKey, // Zego call screens
+    debugShowCheckedModeBanner: false,
+    theme: lightMode,
+    darkTheme: darkMode,
+    themeMode: themeMode,
+    home: BlocConsumer<AuthCubit, AuthState>(
             builder: (context, authState) {
               if (authState is Unauthenticated) {
                 if (!_seenOnboarding) {

@@ -92,7 +92,7 @@ class _FaqTileState extends State<FaqTile> with SingleTickerProviderStateMixin {
               widget.item.category,
               style: TextStyle(
                 fontSize: 12,
-                color: colorScheme.secondary,
+                color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -128,7 +128,7 @@ class _FaqTileState extends State<FaqTile> with SingleTickerProviderStateMixin {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
-                    color: colorScheme.secondary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),

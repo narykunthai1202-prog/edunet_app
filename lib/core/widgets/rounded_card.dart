@@ -17,7 +17,7 @@ class RoundedCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(18),
     this.margin,
-    this.borderRadius = 22,
+    this.borderRadius = 20,
     this.onTap,
     this.color,
     this.gradient,
@@ -31,7 +31,7 @@ class RoundedCard extends StatelessWidget {
 
     final cardColor = color ??
         (gradient == null
-            ? (isDark ? AppColors.darkCard : AppColors.surface)
+            ? (isDark ? AppColors.darkCard : AppColors.lightBlue)
             : null);
 
     final cardBorder = border ??
@@ -43,7 +43,7 @@ class RoundedCard extends StatelessWidget {
     final shadows = showShadow && !isDark
         ? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.035),
+              color: AppColors.navyBlue.withValues(alpha: 0.04),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),

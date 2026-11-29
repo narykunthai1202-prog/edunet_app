@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../data/firebase_security_privacy_repo.dart';
 
 class OtpVerificationSheet extends StatefulWidget {
@@ -20,8 +22,10 @@ class OtpVerificationSheet extends StatefulWidget {
 }
 
 class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   final FirebaseSecurityPrivacyRepo _repo = FirebaseSecurityPrivacyRepo();
 
@@ -76,12 +80,11 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
 
   Future<void> _sendCode() async {
     try {
-      await _repo.sendOtpCode(
-        email: widget.email,
-        purpose: widget.purpose,
-      );
+      await _repo.sendOtpCode(email: widget.email, purpose: widget.purpose);
     } catch (e) {
-      setState(() => _errorMessage = e.toString().replaceAll('Exception: ', ''));
+      setState(
+        () => _errorMessage = e.toString().replaceAll('Exception: ', ''),
+      );
     }
   }
 
@@ -91,8 +94,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  String get _enteredCode =>
-      _controllers.map((c) => c.text.trim()).join();
+  String get _enteredCode => _controllers.map((c) => c.text.trim()).join();
 
   Future<void> _handleVerify() async {
     final code = _enteredCode;
@@ -128,10 +130,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -140,7 +139,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF242227) : Colors.white,
+        color: colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -162,7 +161,11 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
                 color: colorScheme.primary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Iconsax.shield_tick, color: colorScheme.primary, size: 28),
+              child: Icon(
+                Iconsax.shield_tick,
+                color: colorScheme.primary,
+                size: 28,
+              ),
             ),
             const SizedBox(height: 12),
             Text(
@@ -170,7 +173,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: colorScheme.inversePrimary,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 6),
@@ -179,7 +182,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: colorScheme.secondary,
+                color: colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
             ),
@@ -201,14 +204,12 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: colorScheme.inversePrimary,
+                      color: colorScheme.onSurface,
                     ),
                     decoration: InputDecoration(
                       counterText: '',
                       filled: true,
-                      fillColor: isDark
-                          ? const Color(0xFF2B282D)
-                          : colorScheme.surface,
+                      fillColor: colorScheme.surfaceContainerHighest,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(
@@ -245,7 +246,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Iconsax.clock, size: 15, color: colorScheme.secondary),
+                Icon(Iconsax.clock, size: 15, color: colorScheme.primary),
                 const SizedBox(width: 6),
                 Text(
                   'Code expires in: $_formattedTime',
@@ -254,7 +255,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
                     fontWeight: FontWeight.w600,
                     color: _secondsRemaining < 60
                         ? Colors.red
-                        : colorScheme.secondary,
+                        : colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -322,7 +323,7 @@ class _OtpVerificationSheetState extends State<OtpVerificationSheet> {
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: _resendCooldown > 0
-                      ? colorScheme.secondary
+                      ? colorScheme.onSurfaceVariant
                       : colorScheme.primary,
                 ),
               ),

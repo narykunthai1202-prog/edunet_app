@@ -1,11 +1,11 @@
+import 'package:edunest_app/core/theme/app_colors.dart';
+import 'package:edunest_app/core/theme/app_text_styles.dart';
+import 'package:edunest_app/core/widgets/custom_rounded_button.dart';
+import 'package:edunest_app/core/widgets/gradient_background.dart';
+import 'package:edunest_app/features/auth/presentation/pages/auth_page.dart';
+import 'package:edunest_app/features/onboarding/presentation/widgets/phnom_penh_illustrations.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/custom_rounded_button.dart';
-import '../../../../core/widgets/gradient_background.dart';
-import '../../../auth/presentation/pages/auth_page.dart';
-import '../widgets/phnom_penh_illustrations.dart';
 
 class OnboardingPage extends StatefulWidget {
   final VoidCallback? onFinish;
@@ -25,22 +25,19 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final List<_OnboardingItem> _pages = const [
     _OnboardingItem(
       title: 'Welcome to EduNet!',
-      description:
-          'Connect, share, and learn with students across city and province. Your academic journey starts here.',
+      description: 'Connect, share, and learn with students across city and province. Your academic journey starts here.',
       illustrationType: _IllustrationType.skyline,
       badgeText: 'BUILD BRIGHT, CAMBODIA',
     ),
     _OnboardingItem(
       title: 'Learn & Collaborate',
-      description:
-          'Discover study materials, join student discussions, and share academic insights with your peers.',
+      description: 'Discover study materials, join student discussions, and share academic insights with your peers.',
       illustrationType: _IllustrationType.monument,
       badgeText: 'COMMUNITY & KNOWLEDGE',
     ),
     _OnboardingItem(
       title: 'Stay Organized & Grow',
-      description:
-          'Manage your academic schedule, track assignments, and achieve your educational goals together.',
+      description: 'Manage your academic schedule, track assignments, and achieve your educational goals together.',
       illustrationType: _IllustrationType.palace,
       badgeText: 'SCHEDULE & SUCCESS',
     ),
@@ -54,6 +51,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
     if (widget.onFinish != null) {
       widget.onFinish!();
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
     } else {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
@@ -97,7 +97,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
             children: [
               // Top Bar with Skip Button
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -121,7 +124,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         Text(
                           'EduNet',
                           style: AppTextStyles.titleMedium.copyWith(
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -133,15 +138,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       TextButton(
                         onPressed: _completeOnboarding,
                         style: TextButton.styleFrom(
-                          foregroundColor: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          foregroundColor: isDark
+                              ? AppColors.darkTextSecondary
+                              : AppColors.textSecondary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
                         ),
                         child: GestureDetector(
                           onTap: _completeOnboarding,
                           child: Text(
                             'Skip',
                             style: AppTextStyles.labelLarge.copyWith(
-                              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.textSecondary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -176,7 +188,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           SizedBox(
                             height: size.height * 0.35,
                             child: Center(
-                              child: _buildIllustration(item.illustrationType, size.width * 0.72),
+                              child: _buildIllustration(
+                                item.illustrationType,
+                                size.width * 0.72,
+                              ),
                             ),
                           ),
 
@@ -184,19 +199,28 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
                           // Badge Tag
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkCard : AppColors.cardSubtle,
+                              color: isDark
+                                  ? AppColors.darkCard
+                                  : AppColors.cardSubtle,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: isDark ? AppColors.darkDivider : AppColors.divider,
+                                color: isDark
+                                    ? AppColors.darkDivider
+                                    : AppColors.divider,
                                 width: 1,
                               ),
                             ),
                             child: Text(
                               item.badgeText,
                               style: AppTextStyles.labelSmall.copyWith(
-                                color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                                color: isDark
+                                    ? AppColors.darkPrimary
+                                    : AppColors.primary,
                                 letterSpacing: 1.1,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -210,7 +234,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             item.title,
                             textAlign: TextAlign.center,
                             style: AppTextStyles.headlineMedium.copyWith(
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.textPrimary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -222,7 +248,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             item.description,
                             textAlign: TextAlign.center,
                             style: AppTextStyles.bodyMedium.copyWith(
-                              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.textSecondary,
                               height: 1.55,
                             ),
                           ),
@@ -253,8 +281,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           height: 8,
                           decoration: BoxDecoration(
                             color: isActive
-                                ? (isDark ? AppColors.darkPrimary : AppColors.primary)
-                                : (isDark ? AppColors.darkDivider : AppColors.divider),
+                                ? (isDark
+                                      ? AppColors.darkPrimary
+                                      : AppColors.primary)
+                                : (isDark
+                                      ? AppColors.darkDivider
+                                      : AppColors.divider),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         );
@@ -265,14 +297,24 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
                     // Next / Get Started Button
                     CustomRoundedButton(
-                      text: _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
+                      text: _currentPage == _pages.length - 1
+                          ? 'Get Started'
+                          : 'Next',
                       onPressed: _nextPage,
                       variant: ButtonVariant.primary,
                       height: 56,
                       borderRadius: 28,
                       icon: _currentPage == _pages.length - 1
-                          ? const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 20)
-                          : const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+                          ? const Icon(
+                              Icons.rocket_launch_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            )
+                          : const Icon(
+                              Icons.arrow_forward_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                     ),
                   ],
                 ),

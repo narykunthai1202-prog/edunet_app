@@ -24,8 +24,18 @@ class DeletedPostTile extends StatelessWidget {
 
   String _formatDate(DateTime dt) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
@@ -55,7 +65,10 @@ class DeletedPostTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: colorScheme.secondary)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -101,7 +114,10 @@ class DeletedPostTile extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: colorScheme.secondary)),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -130,11 +146,14 @@ class DeletedPostTile extends StatelessWidget {
 
     final daysLeft = _remainingDays;
     final isUrgent = daysLeft <= 5;
+    final retentionColor = isUrgent
+        ? (isDark ? Colors.red.shade300 : Colors.red)
+        : (isDark ? Colors.amber.shade200 : Colors.amber.shade900);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF242227) : Colors.white,
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDark
@@ -159,15 +178,13 @@ class DeletedPostTile extends StatelessWidget {
               color: isUrgent
                   ? Colors.red.withValues(alpha: 0.12)
                   : Colors.amber.withValues(alpha: 0.15),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(18),
+              ),
             ),
             child: Row(
               children: [
-                Icon(
-                  Iconsax.timer_1,
-                  size: 16,
-                  color: isUrgent ? Colors.red : Colors.amber.shade800,
-                ),
+                Icon(Iconsax.timer_1, size: 16, color: retentionColor),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -177,7 +194,7 @@ class DeletedPostTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: isUrgent ? Colors.red : Colors.amber.shade900,
+                      color: retentionColor,
                     ),
                   ),
                 ),
@@ -186,7 +203,7 @@ class DeletedPostTile extends StatelessWidget {
                     'Deleted ${_formatDate(post.deletedAt!)}',
                     style: TextStyle(
                       fontSize: 11,
-                      color: colorScheme.secondary,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -207,7 +224,7 @@ class DeletedPostTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.4,
-                      color: colorScheme.inversePrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
 
@@ -230,7 +247,10 @@ class DeletedPostTile extends StatelessWidget {
                         ),
                         errorWidget: (_, _, _) => Container(
                           color: colorScheme.surface,
-                          child: Icon(Iconsax.image, color: colorScheme.secondary),
+                          child: Icon(
+                            Iconsax.image,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
@@ -242,22 +262,39 @@ class DeletedPostTile extends StatelessWidget {
                 // Stats row
                 Row(
                   children: [
-                    Icon(Iconsax.heart, size: 15, color: colorScheme.secondary),
+                    Icon(
+                      Iconsax.heart,
+                      size: 15,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${post.likes.length}',
-                      style: TextStyle(fontSize: 12, color: colorScheme.secondary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(width: 14),
-                    Icon(Iconsax.message, size: 15, color: colorScheme.secondary),
+                    Icon(
+                      Iconsax.message,
+                      size: 15,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${post.comments.length}',
-                      style: TextStyle(fontSize: 12, color: colorScheme.secondary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: colorScheme.surface,
                         borderRadius: BorderRadius.circular(6),
@@ -267,7 +304,7 @@ class DeletedPostTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: colorScheme.secondary,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -285,7 +322,9 @@ class DeletedPostTile extends StatelessWidget {
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.red,
-                          side: BorderSide(color: Colors.red.withValues(alpha: 0.5)),
+                          side: BorderSide(
+                            color: Colors.red.withValues(alpha: 0.5),
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -295,7 +334,10 @@ class DeletedPostTile extends StatelessWidget {
                         icon: const Icon(Iconsax.trash, size: 16),
                         label: const Text(
                           'Delete Forever',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -315,7 +357,10 @@ class DeletedPostTile extends StatelessWidget {
                         icon: const Icon(Iconsax.refresh_2, size: 16),
                         label: const Text(
                           'Restore',
-                          style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),

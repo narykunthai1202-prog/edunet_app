@@ -9,7 +9,10 @@ class PostInitialState extends PostState {}
 class PostLoadingState extends PostState {}
 
 //uploading state
-class PostUploadingState extends PostState {}
+class PostUploadingState extends PostState {
+  final double progress;
+  PostUploadingState({this.progress = 0.0});
+}
 
 //error state
 class PostErrorState extends PostState {

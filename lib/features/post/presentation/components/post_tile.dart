@@ -11,6 +11,7 @@ import 'package:edunest_app/features/post/presentation/components/likes_bottom_s
 import 'package:edunest_app/features/post/presentation/components/options_menu.dart';
 import 'package:edunest_app/features/post/presentation/components/report_dialog.dart';
 import 'package:edunest_app/features/post/presentation/components/text_post_card.dart';
+import 'package:edunest_app/features/post/presentation/components/video_post_card.dart';
 import 'package:edunest_app/features/post/presentation/cubits/post_cubit.dart';
 import 'package:edunest_app/features/post/presentation/cubits/report_cubit.dart';
 import 'package:edunest_app/features/post/presentation/pages/edit_post_page.dart';
@@ -597,14 +598,43 @@ class _PostTileState extends State<PostTile> {
 
   @override
   Widget build(BuildContext context) {
+    final hasVideo = widget.post.hasVideo;
     final hasImage = widget.post.imageUrls.isNotEmpty;
     final isLiked =
         currentUser != null && widget.post.likes.contains(currentUser!.uid);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
-      child: hasImage
-          ? ImagePostCard(
+      child: hasVideo
+          ? VideoPostCard(
+              postId: widget.post.id,
+              username: widget.post.userName,
+              profileImageUrl: postuser?.profileImageUrl ?? '',
+              videoUrl: widget.post.videoUrl!,
+              thumbnailUrl: widget.post.videoThumbnailUrl,
+              text: widget.post.text,
+              textContent: buildTaggedPostText(
+                style: const TextStyle(fontSize: 15),
+                textAlign: TextAlign.start,
+              ),
+              isLiked: isLiked,
+              likecount: widget.post.likes.length.toString(),
+              timestamp: formatDate(widget.post.timestamp),
+              trailing: MyOptionmenu(options: menuOptions),
+              onlike: togglelikePost,
+              onComment: showComments,
+              onSave: toggleSavePost,
+              savedcount: widget.post.savedBy.length.toString(),
+              isSaved: isSaved,
+              commentcount: _countCommentsAndReplies(
+                widget.post.comments,
+              ).toString(),
+              ondoubletap: reactLoveToPost,
+              onprofiletap: onprofiletap,
+              privacy: widget.post.privacy,
+            )
+          : hasImage
+              ? ImagePostCard(
               username: widget.post.userName,
               profileImageUrl: postuser?.profileImageUrl ?? '',
               imageUrls: widget.post.imageUrls,

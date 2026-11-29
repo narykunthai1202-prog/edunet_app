@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../data/firebase_security_privacy_repo.dart';
 
 class ChangePasswordDialog extends StatefulWidget {
@@ -10,9 +11,11 @@ class ChangePasswordDialog extends StatefulWidget {
 }
 
 class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
-  final TextEditingController _currentPasswordController = TextEditingController();
+  final TextEditingController _currentPasswordController =
+      TextEditingController();
   final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   final FirebaseSecurityPrivacyRepo _repo = FirebaseSecurityPrivacyRepo();
 
   bool _obscureCurrent = true;
@@ -32,8 +35,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
 
   // Password validation checks
   bool get _hasMinLength => _newPasswordController.text.length >= 8;
-  bool get _hasUppercase => _newPasswordController.text.contains(RegExp(r'[A-Z]'));
-  bool get _hasLowercase => _newPasswordController.text.contains(RegExp(r'[a-z]'));
+  bool get _hasUppercase =>
+      _newPasswordController.text.contains(RegExp(r'[A-Z]'));
+  bool get _hasLowercase =>
+      _newPasswordController.text.contains(RegExp(r'[a-z]'));
   bool get _hasDigits => _newPasswordController.text.contains(RegExp(r'[0-9]'));
   bool get _hasSpecialChar =>
       _newPasswordController.text.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'));
@@ -56,8 +61,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     }
 
     if (!_isPasswordStrong) {
-      setState(() => _errorMessage =
-          'Please satisfy all password strength criteria below.');
+      setState(
+        () => _errorMessage =
+            'Please satisfy all password strength criteria below.',
+      );
       return;
     }
 
@@ -67,8 +74,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
     }
 
     if (currentPw == newPw) {
-      setState(() => _errorMessage =
-          'New password must be different from current password.');
+      setState(
+        () => _errorMessage =
+            'New password must be different from current password.',
+      );
       return;
     }
 
@@ -105,8 +114,6 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       title: Row(
@@ -135,7 +142,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
               'Your new password must be at least 8 characters long and include numbers and letters.',
               style: TextStyle(
                 fontSize: 12.5,
-                color: colorScheme.secondary,
+                color: colorScheme.onSurfaceVariant,
                 height: 1.35,
               ),
             ),
@@ -157,8 +164,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
               label: 'New Password',
               obscure: _obscureNew,
               onChanged: (_) => setState(() {}),
-              onToggleObscure: () =>
-                  setState(() => _obscureNew = !_obscureNew),
+              onToggleObscure: () => setState(() => _obscureNew = !_obscureNew),
             ),
             const SizedBox(height: 12),
 
@@ -176,7 +182,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF242227) : colorScheme.surface,
+                color: colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: colorScheme.outline.withValues(alpha: 0.15),
@@ -190,7 +196,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: colorScheme.inversePrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -198,7 +204,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                   _checklistRow('One uppercase letter (A-Z)', _hasUppercase),
                   _checklistRow('One lowercase letter (a-z)', _hasLowercase),
                   _checklistRow('One numeric digit (0-9)', _hasDigits),
-                  _checklistRow('One special character (!@#\$%^&*)', _hasSpecialChar),
+                  _checklistRow(
+                    'One special character (!@#\$%^&*)',
+                    _hasSpecialChar,
+                  ),
                 ],
               ),
             ),
@@ -216,7 +225,10 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       actions: [
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.pop(context),
-          child: Text('Cancel', style: TextStyle(color: colorScheme.secondary)),
+          child: Text(
+            'Cancel',
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -259,10 +271,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
         labelText: label,
         prefixIcon: const Icon(Iconsax.lock, size: 18),
         suffixIcon: IconButton(
-          icon: Icon(
-            obscure ? Iconsax.eye_slash : Iconsax.eye,
-            size: 18,
-          ),
+          icon: Icon(obscure ? Iconsax.eye_slash : Iconsax.eye, size: 18),
           onPressed: onToggleObscure,
         ),
         filled: true,
@@ -271,12 +280,17 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
       ),
     );
   }
 
   Widget _checklistRow(String text, bool met) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 2.0),
       child: Row(
@@ -284,14 +298,14 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
           Icon(
             met ? Icons.check_circle : Icons.circle_outlined,
             size: 14,
-            color: met ? Colors.green : Colors.grey,
+            color: met ? Colors.green : colorScheme.onSurfaceVariant,
           ),
           const SizedBox(width: 6),
           Text(
             text,
             style: TextStyle(
               fontSize: 11.5,
-              color: met ? Colors.green.shade700 : Colors.grey,
+              color: met ? Colors.green : colorScheme.onSurfaceVariant,
             ),
           ),
         ],

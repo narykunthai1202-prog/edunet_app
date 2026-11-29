@@ -22,6 +22,9 @@ class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
   late final postCubit = context.read<PostCubit>();
   bool _showBottomNav = true;
+  bool _isNavVisibleOnScroll = true;
+  double _lastScrollOffset = 0.0;
+  static const double _scrollThreshold = 12.0;
 
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
@@ -48,6 +51,48 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  bool _handleScrollNotification(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+
+    final currentOffset = notification.metrics.pixels;
+
+    // Reaching top of the feed (pixels <= 20) reveals it
+    if (currentOffset <= 20) {
+      if (!_isNavVisibleOnScroll) {
+        setState(() {
+          _isNavVisibleOnScroll = true;
+        });
+      }
+      _lastScrollOffset = currentOffset;
+      return false;
+    }
+
+    // Ignore overscroll bounce beyond extents
+    if (currentOffset > notification.metrics.maxScrollExtent || currentOffset < 0) {
+      return false;
+    }
+
+    final delta = currentOffset - _lastScrollOffset;
+    if (delta.abs() > _scrollThreshold) {
+      if (delta > 0 && _isNavVisibleOnScroll) {
+        // Scrolling DOWN hides smoothly
+        setState(() {
+          _isNavVisibleOnScroll = false;
+        });
+      } else if (delta < 0 && !_isNavVisibleOnScroll) {
+        // Scrolling UP shows smoothly
+        setState(() {
+          _isNavVisibleOnScroll = true;
+        });
+      }
+      _lastScrollOffset = currentOffset;
+    }
+
+    return false;
+  }
+
   void _updateBottomNav() {
     final navigator = _navigatorKey.currentState;
 
@@ -58,6 +103,9 @@ class _HomePageState extends State<HomePage> {
     if (_showBottomNav != shouldShow) {
       setState(() {
         _showBottomNav = shouldShow;
+        if (shouldShow) {
+          _isNavVisibleOnScroll = true;
+        }
       });
     }
   }
@@ -66,6 +114,7 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       _selectedIndex = index;
       _showBottomNav = true;
+      _isNavVisibleOnScroll = true;
     });
 
     _navigatorKey.currentState?.pushAndRemoveUntil(
@@ -100,6 +149,7 @@ class _HomePageState extends State<HomePage> {
                 onDrawerClosed: () {
                   setState(() {
                     _showBottomNav = true;
+                    _isNavVisibleOnScroll = true;
                   });
                 },
               );
@@ -116,30 +166,45 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<ProfileCubit>().currentUser;
+    final shouldShow = _showBottomNav && _isNavVisibleOnScroll;
 
     return Scaffold(
       body: Stack(
         children: [
-          Navigator(
-            key: _navigatorKey,
-            observers: [_navigatorObserver],
-            onGenerateRoute: (settings) {
-              return MaterialPageRoute(builder: (context) => const PostPage());
-            },
+          NotificationListener<ScrollNotification>(
+            onNotification: _handleScrollNotification,
+            child: Navigator(
+              key: _navigatorKey,
+              observers: [_navigatorObserver],
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute(builder: (context) => const PostPage());
+              },
+            ),
           ),
 
-          // Bottom Navigation
-          if (_showBottomNav)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: MyBottomNavBar(
-                currentIndex: _selectedIndex,
-                onTap: _onTap,
-                profileImageUrl: user?.profileImageUrl ?? '',
+          // Bottom Navigation with Auto-Hide AnimatedSlide
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: AnimatedSlide(
+              offset: Offset(0, shouldShow ? 0 : 1.3),
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeInOutCubic,
+              child: AnimatedOpacity(
+                opacity: shouldShow ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: IgnorePointer(
+                  ignoring: !shouldShow,
+                  child: MyBottomNavBar(
+                    currentIndex: _selectedIndex,
+                    onTap: _onTap,
+                    profileImageUrl: user?.profileImageUrl ?? '',
+                  ),
+                ),
               ),
             ),
+          ),
         ],
       ),
     );

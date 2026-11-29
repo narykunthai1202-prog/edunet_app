@@ -359,7 +359,7 @@ class _DayTodosScreenState extends State<DayTodosScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: progress == 1.0 ? Colors.green : Colors.blueAccent,
+                  color: colors.primary,
                 ),
               ),
             ],
@@ -371,9 +371,7 @@ class _DayTodosScreenState extends State<DayTodosScreen> {
               value: progress,
               minHeight: 8,
               backgroundColor: colors.surfaceContainerHighest,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                progress == 1.0 ? Colors.green : Colors.blueAccent,
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
             ),
           ),
         ],
@@ -469,7 +467,7 @@ class _DayTodosScreenState extends State<DayTodosScreen> {
     return Dismissible(
       key: Key(todo.id),
       background: _buildSwipeBackground(
-        color: todo.done ? Colors.amber.shade700 : Colors.green.shade600,
+        color: todo.done ? Colors.amber.shade700 : colors.primary,
         icon: todo.done ? Icons.undo_rounded : Icons.check_circle_rounded,
         alignment: Alignment.centerLeft,
         text: todo.done ? 'Mark Undone' : 'Complete',

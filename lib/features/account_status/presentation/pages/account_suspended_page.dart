@@ -19,8 +19,18 @@ class AccountSuspendedPage extends StatelessWidget {
 
   String _formatDate(DateTime dt) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
@@ -83,7 +93,7 @@ class AccountSuspendedPage extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(28.0),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF242227) : Colors.white,
+                color: colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: Colors.red.withValues(alpha: 0.3),
@@ -121,7 +131,7 @@ class AccountSuspendedPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: colorScheme.inversePrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -131,7 +141,7 @@ class AccountSuspendedPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5,
-                      color: colorScheme.secondary,
+                      color: colorScheme.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -142,7 +152,7 @@ class AccountSuspendedPage extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF2B282D) : colorScheme.surface,
+                      color: colorScheme.surface,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -161,20 +171,18 @@ class AccountSuspendedPage extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: colorScheme.inversePrimary,
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          reason != null && reason!.isNotEmpty
-                              ? reason!
-                              : 'Violation of EduNest community guidelines or terms of service.',
+                          reason != null && reason!.isNotEmpty ? reason! : 'Violation of EduNest community guidelines or terms of service.',
                           style: TextStyle(
                             fontSize: 13.5,
                             height: 1.4,
-                            color: colorScheme.inversePrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         if (suspendedUntil != null) ...[
@@ -186,7 +194,7 @@ class AccountSuspendedPage extends StatelessWidget {
                               Icon(
                                 Iconsax.calendar_tick,
                                 size: 15,
-                                color: colorScheme.secondary,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(width: 6),
                               Text(
@@ -274,7 +282,7 @@ class AccountSuspendedPage extends StatelessWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: colorScheme.secondary,
+                        foregroundColor: colorScheme.primary,
                         side: BorderSide(
                           color: colorScheme.outline.withValues(alpha: 0.3),
                         ),

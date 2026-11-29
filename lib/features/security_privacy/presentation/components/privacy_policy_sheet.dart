@@ -8,15 +8,13 @@ class PrivacyPolicySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.8,
       ),
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF242227) : Colors.white,
+        color: colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -41,7 +39,11 @@ class PrivacyPolicySheet extends StatelessWidget {
                   color: colorScheme.primary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Iconsax.shield_security, color: colorScheme.primary, size: 22),
+                child: Icon(
+                  Iconsax.shield_security,
+                  color: colorScheme.primary,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
@@ -49,7 +51,7 @@ class PrivacyPolicySheet extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: colorScheme.inversePrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ],
@@ -64,29 +66,29 @@ class PrivacyPolicySheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _policySection(
+                    bodyColor: colorScheme.onSurfaceVariant,
                     title: '1. Academic Information Collected',
-                    body:
-                        'EduNest collects student profile details including your name, academic email, university affiliation, major, and course level to facilitate peer-to-peer study collaboration and relevant curriculum feeds.',
+                    body: 'EduNest collects student profile details including your name, academic email, university affiliation, major, and course level to facilitate peer-to-peer study collaboration and relevant curriculum feeds.',
                   ),
                   _policySection(
+                    bodyColor: colorScheme.onSurfaceVariant,
                     title: '2. Post & Communication Visibility',
-                    body:
-                        'Public posts are visible to the EduNest educational community. Friend posts are strictly restricted to verified mutual followers. Private messages and voice notes are stored securely and accessible only to participants in that chat.',
+                    body: 'Public posts are visible to the EduNest educational community. Friend posts are strictly restricted to verified mutual followers. Private messages and voice notes are stored securely and accessible only to participants in that chat.',
                   ),
                   _policySection(
+                    bodyColor: colorScheme.onSurfaceVariant,
                     title: '3. Data Retention & Soft Deletion',
-                    body:
-                        'When you delete a post, it is safely retained in your private Archive for 30 days before permanent deletion. You retain the ability to restore or erase it immediately during this period.',
+                    body: 'When you delete a post, it is safely retained in your private Archive for 30 days before permanent deletion. You retain the ability to restore or erase it immediately during this period.',
                   ),
                   _policySection(
+                    bodyColor: colorScheme.onSurfaceVariant,
                     title: '4. Security & Cryptographic Storage',
-                    body:
-                        'Security tokens, passwords, and one-time verification codes are salted and hashed using industry-standard SHA-256 algorithms. Plaintext passwords or verification codes are never stored on our servers.',
+                    body: 'Security tokens, passwords, and one-time verification codes are salted and hashed using industry-standard SHA-256 algorithms. Plaintext passwords or verification codes are never stored on our servers.',
                   ),
                   _policySection(
+                    bodyColor: colorScheme.onSurfaceVariant,
                     title: '5. Account Erasure & Data Rights',
-                    body:
-                        'You have the fundamental right to permanently delete your account and all associated publications, study comments, messages, and profile documents at any time via Account Status > Delete Account.',
+                    body: 'You have the fundamental right to permanently delete your account and all associated publications, study comments, messages, and profile documents at any time via Account Status > Delete Account.',
                   ),
                 ],
               ),
@@ -114,7 +116,11 @@ class PrivacyPolicySheet extends StatelessWidget {
     );
   }
 
-  Widget _policySection({required String title, required String body}) {
+  Widget _policySection({
+    required Color bodyColor,
+    required String title,
+    required String body,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Column(
@@ -122,19 +128,12 @@ class PrivacyPolicySheet extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           Text(
             body,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.45,
-              color: Colors.grey,
-            ),
+            style: TextStyle(fontSize: 13, height: 1.45, color: bodyColor),
           ),
         ],
       ),

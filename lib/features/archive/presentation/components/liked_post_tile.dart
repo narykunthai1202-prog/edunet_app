@@ -8,11 +8,7 @@ class LikedPostTile extends StatelessWidget {
   final Post post;
   final VoidCallback onUnlike;
 
-  const LikedPostTile({
-    super.key,
-    required this.post,
-    required this.onUnlike,
-  });
+  const LikedPostTile({super.key, required this.post, required this.onUnlike});
 
   String _formatDate(DateTime dt) {
     final now = DateTime.now();
@@ -26,8 +22,18 @@ class LikedPostTile extends StatelessWidget {
       return '${diff.inDays}d ago';
     } else {
       final months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
       return '${dt.day} ${months[dt.month - 1]}';
     }
@@ -42,7 +48,7 @@ class LikedPostTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF242227) : Colors.white,
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDark
@@ -79,7 +85,9 @@ class LikedPostTile extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 18,
-                      backgroundColor: colorScheme.primary.withValues(alpha: 0.2),
+                      backgroundColor: colorScheme.primary.withValues(
+                        alpha: 0.2,
+                      ),
                       child: Text(
                         post.userName.isNotEmpty
                             ? post.userName[0].toUpperCase()
@@ -101,14 +109,14 @@ class LikedPostTile extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: colorScheme.inversePrimary,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           Text(
                             _formatDate(post.timestamp),
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: colorScheme.secondary,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -138,7 +146,7 @@ class LikedPostTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13.5,
                       height: 1.4,
-                      color: colorScheme.inversePrimary.withValues(alpha: 0.9),
+                      color: colorScheme.onSurface.withValues(alpha: 0.9),
                     ),
                   ),
 
@@ -161,7 +169,10 @@ class LikedPostTile extends StatelessWidget {
                         ),
                         errorWidget: (_, _, _) => Container(
                           color: colorScheme.surface,
-                          child: Icon(Iconsax.image, color: colorScheme.secondary),
+                          child: Icon(
+                            Iconsax.image,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
@@ -173,13 +184,17 @@ class LikedPostTile extends StatelessWidget {
                 // Action hint & comment count
                 Row(
                   children: [
-                    Icon(Iconsax.message, size: 14, color: colorScheme.secondary),
+                    Icon(
+                      Iconsax.message,
+                      size: 14,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${post.comments.length} comments',
                       style: TextStyle(
                         fontSize: 12,
-                        color: colorScheme.secondary,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const Spacer(),

@@ -75,7 +75,7 @@ class ContactSupportCard extends StatelessWidget {
                 hintText: 'Type your message or inquiry here...',
                 hintStyle: TextStyle(
                   fontSize: 13,
-                  color: colorScheme.secondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
                 filled: true,
                 fillColor: colorScheme.surface,
@@ -94,7 +94,7 @@ class ContactSupportCard extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               'Close',
-              style: TextStyle(color: colorScheme.secondary),
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
           ),
           ElevatedButton(
@@ -182,7 +182,7 @@ class ContactSupportCard extends StatelessWidget {
                       'Our academic support team is here for you.',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: colorScheme.secondary,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -199,7 +199,7 @@ class ContactSupportCard extends StatelessWidget {
                 'Average response time: within 24 hours',
                 style: TextStyle(
                   fontSize: 12,
-                  color: colorScheme.secondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -221,10 +221,7 @@ class ContactSupportCard extends StatelessWidget {
               icon: const Icon(Iconsax.sms, size: 18),
               label: const Text(
                 'Contact EduNest Support',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
           ),

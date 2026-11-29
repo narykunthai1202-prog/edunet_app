@@ -77,7 +77,10 @@ class _FaqPageContentState extends State<_FaqPageContent> {
 
   Future<void> _handleVote(FaqItem item, bool isHelpful) async {
     try {
-      final updatedFaq = await context.read<FaqCubit>().voteFaq(item, isHelpful);
+      final updatedFaq = await context.read<FaqCubit>().voteFaq(
+        item,
+        isHelpful,
+      );
       if (!mounted) return;
       setState(() {
         item.userVote = updatedFaq.userVote;
@@ -159,7 +162,7 @@ class _FaqPageContentState extends State<_FaqPageContent> {
                         'Find quick answers to common questions about your EduNest account, classes, posts, and security.',
                         style: TextStyle(
                           fontSize: 13.5,
-                          color: colorScheme.secondary,
+                          color: colorScheme.onSurfaceVariant,
                           height: 1.4,
                         ),
                       ),
@@ -203,7 +206,7 @@ class _FaqPageContentState extends State<_FaqPageContent> {
                                 'Search questions, keywords, or topics...',
                             hintStyle: TextStyle(
                               fontSize: 13.5,
-                              color: colorScheme.secondary,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                             prefixIcon: Icon(
                               Iconsax.search_normal_1,
@@ -323,7 +326,7 @@ class _FaqPageContentState extends State<_FaqPageContent> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: colorScheme.secondary,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         if (_searchQuery.isNotEmpty ||
@@ -393,7 +396,7 @@ class _FaqPageContentState extends State<_FaqPageContent> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
-                              color: colorScheme.secondary,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 16),

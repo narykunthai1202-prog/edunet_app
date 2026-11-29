@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:edunest_app/features/auth/presentation/cubits/auth_cabit.dart';
 import 'package:edunest_app/features/post/data/firebase_post_repo.dart';
+
 import '../cubits/archive_cubit.dart';
 import '../cubits/archive_states.dart';
 import '../components/deleted_post_tile.dart';
@@ -51,7 +52,6 @@ class _ArchiveViewState extends State<_ArchiveView>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final currentUser = context.read<AuthCubit>().currentUser;
     final uid = currentUser?.uid ?? '';
 
@@ -63,7 +63,7 @@ class _ArchiveViewState extends State<_ArchiveView>
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: colorScheme.inversePrimary,
+            color: colorScheme.onSurface,
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -71,7 +71,7 @@ class _ArchiveViewState extends State<_ArchiveView>
         title: Text(
           'Archive',
           style: TextStyle(
-            color: colorScheme.inversePrimary,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -82,7 +82,7 @@ class _ArchiveViewState extends State<_ArchiveView>
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF242227) : colorScheme.surface,
+              color: colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(14),
             ),
             child: TabBar(
@@ -93,7 +93,7 @@ class _ArchiveViewState extends State<_ArchiveView>
               ),
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
-              unselectedLabelColor: colorScheme.secondary,
+              unselectedLabelColor: colorScheme.onSurfaceVariant,
               labelStyle: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -129,9 +129,8 @@ class _ArchiveViewState extends State<_ArchiveView>
       body: BlocConsumer<ArchiveCubit, ArchiveState>(
         listener: (context, state) {
           if (state is ArchiveActionSuccessState) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.message)));
           } else if (state is ArchiveErrorState) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -158,7 +157,7 @@ class _ArchiveViewState extends State<_ArchiveView>
                   Text(
                     state.message,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: colorScheme.inversePrimary),
+                    style: TextStyle(color: colorScheme.onSurface),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -178,14 +177,14 @@ class _ArchiveViewState extends State<_ArchiveView>
           final deletedPosts = state is ArchiveLoadedState
               ? state.deletedPosts
               : state is ArchiveActionSuccessState
-                  ? state.deletedPosts
-                  : [];
+              ? state.deletedPosts
+              : [];
 
           final likedPosts = state is ArchiveLoadedState
               ? state.likedPosts
               : state is ArchiveActionSuccessState
-                  ? state.likedPosts
-                  : [];
+              ? state.likedPosts
+              : [];
 
           return TabBarView(
             controller: _tabController,
@@ -193,15 +192,13 @@ class _ArchiveViewState extends State<_ArchiveView>
               // Tab 1: Recently Deleted
               RefreshIndicator(
                 color: colorScheme.primary,
-                onRefresh: () =>
-                    context.read<ArchiveCubit>().fetchArchive(uid),
+                onRefresh: () => context.read<ArchiveCubit>().fetchArchive(uid),
                 child: deletedPosts.isEmpty
                     ? _buildEmptyState(
                         context,
                         icon: Iconsax.trash,
                         title: 'No recently deleted posts',
-                        subtitle:
-                            'Posts you delete will stay here for up to 30 days before being permanently removed.',
+                        subtitle: 'Posts you delete will stay here for up to 30 days before being permanently removed.',
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(20),
@@ -225,15 +222,13 @@ class _ArchiveViewState extends State<_ArchiveView>
               // Tab 2: Liked Posts
               RefreshIndicator(
                 color: colorScheme.primary,
-                onRefresh: () =>
-                    context.read<ArchiveCubit>().fetchArchive(uid),
+                onRefresh: () => context.read<ArchiveCubit>().fetchArchive(uid),
                 child: likedPosts.isEmpty
                     ? _buildEmptyState(
                         context,
                         icon: Iconsax.heart,
                         title: 'No liked posts yet',
-                        subtitle:
-                            'Posts you react to with Love will appear here in chronological order.',
+                        subtitle: 'Posts you react to with Love will appear here in chronological order.',
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.all(20),
@@ -265,7 +260,6 @@ class _ArchiveViewState extends State<_ArchiveView>
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
 
     return Center(
       child: SingleChildScrollView(
@@ -274,13 +268,9 @@ class _ArchiveViewState extends State<_ArchiveView>
         child: Container(
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF242227) : Colors.white,
+            color: colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : colorScheme.outline.withValues(alpha: 0.15),
-            ),
+            border: Border.all(color: colorScheme.outlineVariant),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -300,7 +290,7 @@ class _ArchiveViewState extends State<_ArchiveView>
                 style: TextStyle(
                   fontSize: 16.5,
                   fontWeight: FontWeight.bold,
-                  color: colorScheme.inversePrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
@@ -309,7 +299,7 @@ class _ArchiveViewState extends State<_ArchiveView>
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  color: colorScheme.secondary,
+                  color: colorScheme.onSurfaceVariant,
                   height: 1.4,
                 ),
               ),

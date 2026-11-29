@@ -112,34 +112,36 @@ class TodoListTile extends StatelessWidget {
                                 Icon(
                                   Icons.access_time_rounded,
                                   size: 12,
-                                  color: Colors.grey.shade600,
+                                  color: colors.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
                                   todo.time!,
                                   style: TextStyle(
                                     fontSize: 11.5,
-                                    color: Colors.grey.shade600,
+                                    color: colors.onSurfaceVariant,
                                   ),
                                 ),
                               ],
                             ),
-                          if (todo.timeOfDay != null && todo.timeOfDay!.isNotEmpty)
+                          if (todo.timeOfDay != null &&
+                              todo.timeOfDay!.isNotEmpty)
                             Text(
                               todo.timeOfDay!,
                               style: TextStyle(
                                 fontSize: 11.5,
-                                color: Colors.grey.shade600,
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
-                          if (todo.duration != null && todo.duration!.isNotEmpty)
+                          if (todo.duration != null &&
+                              todo.duration!.isNotEmpty)
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.timelapse_rounded,
                                   size: 12,
-                                  color: Colors.grey.shade600,
+                                  color: colors.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
@@ -159,8 +161,8 @@ class TodoListTile extends StatelessWidget {
                                   Icons.checklist_rounded,
                                   size: 13,
                                   color: completedSubTasks == totalSubTasks
-                                      ? Colors.green
-                                      : Colors.grey.shade600,
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
@@ -168,8 +170,8 @@ class TodoListTile extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     color: completedSubTasks == totalSubTasks
-                                        ? Colors.green
-                                        : Colors.grey.shade600,
+                                        ? colors.primary
+                                        : colors.onSurfaceVariant,
                                   ),
                                 ),
                               ],

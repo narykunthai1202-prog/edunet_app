@@ -62,26 +62,23 @@ class CustomRoundedButton extends StatelessWidget {
     Decoration decoration;
     if (variant == ButtonVariant.primary) {
       decoration = BoxDecoration(
-        gradient: onPressed == null
-            ? null
-            : AppColors.primaryGradient,
         color: onPressed == null
             ? (isDark ? Colors.white12 : Colors.grey.shade300)
-            : null,
+            : AppColors.navyBlue,
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: onPressed == null
             ? null
             : [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.28),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+                  color: AppColors.navyBlue.withValues(alpha: 0.22),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ],
       );
     } else if (variant == ButtonVariant.secondary) {
       decoration = BoxDecoration(
-        color: isDark ? AppColors.darkCard : AppColors.cardSubtle,
+        color: isDark ? AppColors.darkCard : AppColors.lightBlue,
         borderRadius: BorderRadius.circular(borderRadius),
       );
     } else if (variant == ButtonVariant.outlined) {
@@ -89,7 +86,7 @@ class CustomRoundedButton extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: isDark ? AppColors.darkPrimary : AppColors.primary,
+          color: isDark ? AppColors.darkPrimary : AppColors.navyBlue,
           width: 1.4,
         ),
       );
@@ -126,9 +123,9 @@ class CustomRoundedButton extends StatelessWidget {
       case ButtonVariant.primary:
         return Colors.white;
       case ButtonVariant.secondary:
-        return isDark ? AppColors.darkTextPrimary : AppColors.primary;
+        return isDark ? AppColors.darkTextPrimary : AppColors.navyBlue;
       case ButtonVariant.outlined:
-        return isDark ? AppColors.darkPrimary : AppColors.primary;
+        return isDark ? AppColors.darkPrimary : AppColors.navyBlue;
       case ButtonVariant.ghost:
         return isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
     }

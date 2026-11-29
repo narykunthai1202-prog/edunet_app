@@ -24,15 +24,59 @@ class PostCubit extends Cubit<PostState> {
   }) : super(PostInitialState());
 
   // Create a new post
-  Future<void> createPost(Post post, {List<File>? image}) async {
+  Future<void> createPost(
+    Post post, {
+    List<File>? image,
+    File? video,
+  }) async {
     try {
-      emit(PostUploadingState());
+      emit(PostUploadingState(progress: 0.05));
 
+      // Handle Video Upload
+      if (video != null) {
+        final result = await CloudinaryService.instance.uploadVideo(
+          video,
+          onProgress: (progress) {
+            emit(PostUploadingState(progress: progress));
+          },
+        );
+
+        if (!result.success ||
+            result.videoUrl == null ||
+            result.videoUrl!.isEmpty) {
+          emit(
+            PostErrorState(
+              message: result.error ?? "Failed to upload video to Cloudinary",
+            ),
+          );
+          return;
+        }
+
+        final newPost = post.copyWith(
+          videoUrl: result.videoUrl,
+          videoThumbnailUrl: result.thumbnailUrl,
+          mediaType: 'video',
+        );
+
+        await postRepo.createPost(newPost);
+        await _notifyTaggedUsers(newPost);
+        await fetchAllPostsbypublic();
+        return;
+      }
+
+      // Handle Image Upload
       List<String> imageUrls = [];
-      // Upload all selected images
       if (image != null && image.isNotEmpty) {
-        for (final image in image) {
-          final result = await CloudinaryService.instance.uploadImage(image);
+        final total = image.length;
+        for (int i = 0; i < total; i++) {
+          final file = image[i];
+          final result = await CloudinaryService.instance.uploadImage(
+            file,
+            onProgress: (p) {
+              final overall = (i + p) / total;
+              emit(PostUploadingState(progress: overall));
+            },
+          );
 
           if (!result.success ||
               result.imageUrl == null ||
@@ -47,8 +91,11 @@ class PostCubit extends Cubit<PostState> {
         }
       }
 
-      // Create post with all image URLs
-      final newPost = post.copyWith(imageUrls: imageUrls);
+      // Create post with all image URLs or text
+      final newPost = post.copyWith(
+        imageUrls: imageUrls,
+        mediaType: imageUrls.isNotEmpty ? 'image' : 'text',
+      );
 
       await postRepo.createPost(newPost);
       await _notifyTaggedUsers(newPost);

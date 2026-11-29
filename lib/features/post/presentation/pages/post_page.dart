@@ -283,6 +283,11 @@ class _PostPageState extends State<PostPage> {
                   return const SliverToBoxAdapter(child: SizedBox());
                 },
               ),
+
+              // Bottom padding for floating navigation bar
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 100),
+              ),
             ],
           ),
         ),

@@ -5,7 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../models/message_model.dart';
 import 'chat_extras.dart';
 
-const Color _seenPink = Color(0xFFFFD6E8);
+const Color _seenBlue = Color(0xFF90CAF9);
 
 class ChatBubble extends StatelessWidget {
   final MessageModel message;
@@ -369,7 +369,7 @@ class ChatBubble extends StatelessWidget {
                               : Icons.done_rounded,
                           size: 14,
                           color: message.isSeen
-                              ? _seenPink
+                              ? _seenBlue
                               : (noBubble ? Colors.grey : Colors.white70),
                         ),
                       ],

@@ -123,7 +123,7 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF242227) : Colors.white,
+        color: colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -162,7 +162,7 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: colorScheme.inversePrimary,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ],
@@ -172,7 +172,7 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
               'Suspend or reinstate accounts violating student community guidelines.',
               style: TextStyle(
                 fontSize: 12.5,
-                color: colorScheme.secondary,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 18),
@@ -217,7 +217,7 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: colorScheme.inversePrimary,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
@@ -255,7 +255,13 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
                         _statusMessage!,
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: _isSuccess ? Colors.green.shade800 : Colors.red,
+                          color: _isSuccess
+                              ? isDark
+                                    ? Colors.green.shade300
+                                    : Colors.green.shade800
+                              : isDark
+                              ? Colors.red.shade300
+                              : Colors.red,
                         ),
                       ),
                     ),
@@ -271,8 +277,8 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.green,
-                      side: const BorderSide(color: Colors.green),
+                      foregroundColor: colorScheme.primary,
+                      side: BorderSide(color: colorScheme.primary),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -343,7 +349,7 @@ class _AdminSuspensionSheetState extends State<AdminSuspensionSheet> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isSelected ? Colors.white : colorScheme.inversePrimary,
+              color: isSelected ? Colors.white : colorScheme.onSurface,
             ),
           ),
         ),

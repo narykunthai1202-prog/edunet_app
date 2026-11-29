@@ -10,14 +10,6 @@ class ImageDownloadService {
       throw const FormatException('Invalid image URL');
     }
 
-    final hasAccess = await Gal.hasAccess();
-    if (!hasAccess) {
-      final granted = await Gal.requestAccess();
-      if (!granted) {
-        throw Exception('Gallery permission denied');
-      }
-    }
-
     final response = await http.get(uri).timeout(const Duration(seconds: 30));
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('Image download failed (HTTP ${response.statusCode})');
@@ -26,9 +18,16 @@ class ImageDownloadService {
       throw Exception('Downloaded image is empty');
     }
 
-    await Gal.putImageBytes(
-      response.bodyBytes,
-      name: 'edunest_${DateTime.now().microsecondsSinceEpoch}',
-    );
+       try {
+      await Gal.putImageBytes(
+        response.bodyBytes,
+        name: 'edunest_${DateTime.now().microsecondsSinceEpoch}',
+      );
+    } on GalException catch (e) {
+      if (e.type.name.toLowerCase().contains('access')) {
+        throw Exception('Gallery permission denied');
+      }
+      throw Exception('Failed to save image: ${e.type.name}');
+    }
   }
 }

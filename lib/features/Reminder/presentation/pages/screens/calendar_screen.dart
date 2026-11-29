@@ -32,10 +32,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   // Change month with left / right chevrons
   void _changeMonth(int delta) {
     setState(() {
-      _visibleMonth = DateTime(
-        _visibleMonth.year,
-        _visibleMonth.month + delta,
-      );
+      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta);
       if (_visibleMonth.year == _today.year &&
           _visibleMonth.month == _today.month) {
         _selectedDay = _today;
@@ -49,25 +46,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _selectedDay = day;
     });
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => DayTodosScreen(
-          day: day,
-          todoService: _todoService,
-        ),
-      ),
-    ).then((_) {
-      if (mounted) setState(() {});
-    });
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(
+            builder: (_) => DayTodosScreen(day: day, todoService: _todoService),
+          ),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
   }
 
   // Create task for selected day (or today)
   Future<void> _quickAdd() async {
     final targetDate = _selectedDay ?? _today;
-    final todo = await AddEditTodoSheet.show(
-      context,
-      date: targetDate,
-    );
+    final todo = await AddEditTodoSheet.show(context, date: targetDate);
 
     if (todo != null) {
       await _todoService.addTodo(todo);
@@ -79,9 +72,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Delete task?'),
         content: Text(todo.title),
         actions: [
@@ -125,21 +116,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   // 1. TOP HEADER: Month & Year + Prev / Next / Reminders bell
   Widget _buildHeader() {
+    final colors = Theme.of(context).colorScheme;
     final monthLabel =
         '${_monthName(_visibleMonth.month)} ${_visibleMonth.year}';
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 41, 73, 41),
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color.fromARGB(255, 239, 251, 241).withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 14,
             offset: const Offset(0, 3),
           ),
@@ -150,7 +139,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             onPressed: () => _changeMonth(-1),
             icon: const Icon(Icons.chevron_left_rounded),
-            color: const Color.fromARGB(255, 235, 238, 243),
+            color: colors.primary,
             iconSize: 26,
             splashRadius: 20,
           ),
@@ -161,10 +150,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 monthLabel,
                 key: ValueKey(monthLabel),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
-                  color: Color.fromARGB(255, 234, 236, 240),
+                  color: colors.onSurface,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -173,7 +162,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             onPressed: () => _changeMonth(1),
             icon: const Icon(Icons.chevron_right_rounded),
-            color: const Color.fromARGB(255, 244, 245, 248),
+            color: colors.primary,
             iconSize: 26,
             splashRadius: 20,
           ),
@@ -182,15 +171,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => RemindersScreen(
-                    todoService: _todoService,
-                  ),
+                  builder: (_) => RemindersScreen(todoService: _todoService),
                 ),
               );
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_none_rounded,
-              color: Color.fromARGB(255, 237, 242, 236),
+              color: colors.primary,
               size: 24,
             ),
             splashRadius: 20,
@@ -202,17 +189,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   // 2. WEEKDAY HEADER ROW: Sun (red), Mon, Tue, Wed, Thu, Fri, Sat in a rounded pill
   Widget _buildWeekdayHeader() {
+    final colors = Theme.of(context).colorScheme;
     const labels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 245, 229, 204),
+        color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: const Color.fromARGB(255, 228, 223, 223).withValues(alpha: 0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -228,9 +216,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: isSunday
-                    ? const Color(0xFFE53935)
-                    : const Color(0xFF1E232C),
+                color: isSunday ? colors.error : colors.onSurface,
               ),
             ),
           );
@@ -241,11 +227,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   // 3. MAIN CALENDAR CARD: 6 rows x 7 days with subtle grid lines
   Widget _buildCalendarCard(Map<String, List<TodoItem>> todosByDay) {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
@@ -272,33 +260,34 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  // 4. FLOATING CREATE BUTTON: Circular muted rosy taupe button with plus icon
- Widget _buildCreateButton() {
-  return Container(
-    margin: const EdgeInsets.only(bottom: 16.0), // បន្ថែមគម្លាតពីក្រោម ២០ភីកសែល
-    child: SizedBox(
-      width: 56,
-      height: 56,
-      child: FloatingActionButton(
-        heroTag: 'calendar_create_button',
-        onPressed: _quickAdd,
-        elevation: 4,
-        backgroundColor: const Color.fromARGB(255, 46, 79, 49),
-        foregroundColor: Colors.white,
-        shape: const CircleBorder(),
-        child: const Icon(
-          Icons.add,
-          size: 28,
+  // 4. FLOATING CREATE BUTTON
+  Widget _buildCreateButton() {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      margin: const EdgeInsets.only(
+        bottom: 16.0,
+      ), // បន្ថែមគម្លាតពីក្រោម ២០ភីកសែល
+      child: SizedBox(
+        width: 56,
+        height: 56,
+        child: FloatingActionButton(
+          heroTag: 'calendar_create_button',
+          onPressed: _quickAdd,
+          elevation: 4,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
+          shape: const CircleBorder(),
+          child: const Icon(Icons.add, size: 28),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F8),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       // MAIN CONTENT
       body: SafeArea(
@@ -318,19 +307,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: StreamBuilder<List<TodoItem>>(
                     stream: _todoService.watchTodosForMonth(_visibleMonth),
                     builder: (context, snapshot) {
-                      if (snapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return const Center(
-                          child: CircularProgressIndicator(),
-                        );
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
                       }
 
                       if (snapshot.hasError) {
-                        return Center(
-                          child: Text(
-                            'Error: ${snapshot.error}',
-                          ),
-                        );
+                        return Center(child: Text('Error: ${snapshot.error}'));
                       }
 
                       final todos = snapshot.data ?? [];
@@ -354,11 +336,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
             // Floating Action Button overlapping the calendar's bottom right
             // and floating comfortably above the bottom navigation bar
-            Positioned(
-              right: 22,
-              bottom: 80,
-              child: _buildCreateButton(),
-            ),
+            Positioned(right: 22, bottom: 80, child: _buildCreateButton()),
           ],
         ),
       ),

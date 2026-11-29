@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:edunest_app/features/auth/domain/entities/app_user.dart';
 import 'package:edunest_app/features/auth/presentation/cubits/auth_cabit.dart';
+
 import '../components/admin_suspension_sheet.dart';
 import '../components/delete_account_dialog.dart';
 
@@ -12,8 +13,18 @@ class AccountStatusPage extends StatelessWidget {
 
   String _formatDate(DateTime dt) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
@@ -28,10 +39,7 @@ class AccountStatusPage extends StatelessWidget {
   }
 
   void _openDeleteDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => const DeleteAccountDialog(),
-    );
+    showDialog(context: context, builder: (ctx) => const DeleteAccountDialog());
   }
 
   @override
@@ -52,7 +60,7 @@ class AccountStatusPage extends StatelessWidget {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: colorScheme.inversePrimary,
+            color: colorScheme.onSurface,
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -60,7 +68,7 @@ class AccountStatusPage extends StatelessWidget {
         title: Text(
           'Account Status',
           style: TextStyle(
-            color: colorScheme.inversePrimary,
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -78,7 +86,7 @@ class AccountStatusPage extends StatelessWidget {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: colorScheme.inversePrimary,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 6),
@@ -86,7 +94,7 @@ class AccountStatusPage extends StatelessWidget {
               'Review your account standing, registration records, community permissions, and security options.',
               style: TextStyle(
                 fontSize: 13.5,
-                color: colorScheme.secondary,
+                color: colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
             ),
@@ -96,7 +104,7 @@ class AccountStatusPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF242227) : Colors.white,
+                color: colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isSuspended
@@ -106,8 +114,9 @@ class AccountStatusPage extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: (isSuspended ? Colors.red : Colors.green)
-                        .withValues(alpha: 0.05),
+                    color: (isSuspended ? Colors.red : Colors.green).withValues(
+                      alpha: 0.05,
+                    ),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -146,6 +155,8 @@ class AccountStatusPage extends StatelessWidget {
                                     fontWeight: FontWeight.bold,
                                     color: isSuspended
                                         ? Colors.red
+                                        : isDark
+                                        ? Colors.green.shade300
                                         : Colors.green.shade700,
                                   ),
                                 ),
@@ -158,7 +169,7 @@ class AccountStatusPage extends StatelessWidget {
                                   : 'No strikes or violations recorded',
                               style: TextStyle(
                                 fontSize: 12.5,
-                                color: colorScheme.secondary,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -172,22 +183,24 @@ class AccountStatusPage extends StatelessWidget {
 
                   // Standing perks checklist
                   _standingCheckItem(
+                    context,
                     title: 'Full Platform Access',
-                    subtitle:
-                        'Authorized to post, comment, message, and study in groups.',
+                    subtitle: 'Authorized to post, comment, message, and study in groups.',
                     isActive: !isSuspended,
                   ),
                   const SizedBox(height: 10),
                   _standingCheckItem(
+                    context,
                     title: 'Educational Community Verification',
-                    subtitle:
-                        'Member of the verified EduNest academic social network.',
+                    subtitle: 'Member of the verified EduNest academic social network.',
                     isActive: true,
                   ),
                   const SizedBox(height: 10),
                   _standingCheckItem(
+                    context,
                     title: 'Zero Content Strikes',
-                    subtitle: 'Clean record adhering to our community guidelines.',
+                    subtitle:
+                        'Clean record adhering to our community guidelines.',
                     isActive: !isSuspended,
                   ),
                 ],
@@ -202,7 +215,7 @@ class AccountStatusPage extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: colorScheme.inversePrimary,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),
@@ -210,7 +223,7 @@ class AccountStatusPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF242227) : Colors.white,
+                color: colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: isDark
@@ -254,7 +267,9 @@ class AccountStatusPage extends StatelessWidget {
                       if (user?.uid != null) {
                         Clipboard.setData(ClipboardData(text: user!.uid));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('UID copied to clipboard')),
+                          const SnackBar(
+                            content: Text('UID copied to clipboard'),
+                          ),
                         );
                       }
                     },
@@ -289,14 +304,14 @@ class AccountStatusPage extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: colorScheme.inversePrimary,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           Text(
                             'You have access to account suspension and moderation tools.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: colorScheme.secondary,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -324,7 +339,7 @@ class AccountStatusPage extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Colors.red.shade700,
+                color: isDark ? Colors.red.shade300 : Colors.red.shade700,
               ),
             ),
             const SizedBox(height: 12),
@@ -334,23 +349,27 @@ class AccountStatusPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.red.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: Colors.red.withValues(alpha: 0.25),
-                ),
+                border: Border.all(color: Colors.red.withValues(alpha: 0.25)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Iconsax.info_circle, color: Colors.red, size: 20),
+                      const Icon(
+                        Iconsax.info_circle,
+                        color: Colors.red,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
                       Text(
                         'Permanent Account Deletion',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Colors.red.shade800,
+                          color: isDark
+                              ? Colors.red.shade300
+                              : Colors.red.shade800,
                         ),
                       ),
                     ],
@@ -361,7 +380,7 @@ class AccountStatusPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.4,
-                      color: colorScheme.inversePrimary.withValues(alpha: 0.8),
+                      color: colorScheme.onSurface.withValues(alpha: 0.8),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -369,8 +388,12 @@ class AccountStatusPage extends StatelessWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
-                        side: const BorderSide(color: Colors.red),
+                        foregroundColor: isDark
+                            ? Colors.red.shade300
+                            : Colors.red,
+                        side: BorderSide(
+                          color: isDark ? Colors.red.shade300 : Colors.red,
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -395,11 +418,14 @@ class AccountStatusPage extends StatelessWidget {
     );
   }
 
-  Widget _standingCheckItem({
+  Widget _standingCheckItem(
+    BuildContext context, {
     required String title,
     required String subtitle,
     required bool isActive,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -422,9 +448,9 @@ class AccountStatusPage extends StatelessWidget {
               ),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: Colors.grey,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -448,14 +474,11 @@ class AccountStatusPage extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(icon, size: 18, color: colorScheme.secondary),
+          Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
           const SizedBox(width: 12),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              color: colorScheme.secondary,
-            ),
+            style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
           ),
           const Spacer(),
           Text(
@@ -463,13 +486,10 @@ class AccountStatusPage extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: colorScheme.inversePrimary,
+              color: colorScheme.onSurface,
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 6),
-            trailing,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 6), trailing],
         ],
       ),
     );

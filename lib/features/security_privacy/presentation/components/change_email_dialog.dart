@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../data/firebase_security_privacy_repo.dart';
 
 class ChangeEmailDialog extends StatefulWidget {
@@ -50,14 +51,18 @@ class _ChangeEmailDialogState extends State<ChangeEmailDialog> {
     }
 
     if (newEmail.toLowerCase() == _currentEmail.toLowerCase()) {
-      setState(() => _errorMessage =
-          'The new email must be different from your current email.');
+      setState(
+        () => _errorMessage =
+            'The new email must be different from your current email.',
+      );
       return;
     }
 
     if (password.isEmpty) {
-      setState(() => _errorMessage =
-          'Please enter your current password to authorize this change.');
+      setState(
+        () => _errorMessage =
+            'Please enter your current password to authorize this change.',
+      );
       return;
     }
 
@@ -78,7 +83,9 @@ class _ChangeEmailDialogState extends State<ChangeEmailDialog> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           title: Row(
             children: const [
               Icon(Iconsax.sms_tracking, color: Colors.green),
@@ -141,7 +148,7 @@ class _ChangeEmailDialogState extends State<ChangeEmailDialog> {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
-                color: colorScheme.secondary,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 16),
@@ -212,7 +219,10 @@ class _ChangeEmailDialogState extends State<ChangeEmailDialog> {
       actions: [
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.pop(context),
-          child: Text('Cancel', style: TextStyle(color: colorScheme.secondary)),
+          child: Text(
+            'Cancel',
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(

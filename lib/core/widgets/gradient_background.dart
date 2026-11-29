@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
-/// A soft pastel gradient background that matches the modern iOS-inspired EduNest theme.
+/// A clean, professional background for EduNest (Build Bright University).
 class GradientBackground extends StatelessWidget {
   final Widget child;
   final bool showFloatingOrbs;
@@ -9,7 +9,7 @@ class GradientBackground extends StatelessWidget {
   const GradientBackground({
     super.key,
     required this.child,
-    this.showFloatingOrbs = true,
+    this.showFloatingOrbs = false,
   });
 
   @override
@@ -18,35 +18,44 @@ class GradientBackground extends StatelessWidget {
 
     return Stack(
       children: [
-        // Base subtle gradient
+        // Base subtle background
         Container(
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(
+            color: isDark ? AppColors.darkBackground : AppColors.white,
             gradient: isDark
                 ? const LinearGradient(
                     colors: [AppColors.darkBackground, AppColors.darkSurface],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   )
-                : AppColors.blushGradient,
+                : const LinearGradient(
+                    colors: [
+                      AppColors.white,
+                      Color(0xFFF7FAFD),
+                      AppColors.lightBlue,
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
           ),
         ),
 
-        // Optional decorative soft glowing orbs for subtle glass depth
+        // Optional subtle ambient glow
         if (showFloatingOrbs && !isDark) ...[
           Positioned(
             top: -60,
             right: -60,
             child: Container(
-              width: 220,
-              height: 220,
+              width: 240,
+              height: 240,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.secondary.withValues(alpha: 0.22),
-                    AppColors.secondary.withValues(alpha: 0.0),
+                    AppColors.lightBlue.withValues(alpha: 0.6),
+                    AppColors.lightBlue.withValues(alpha: 0.0),
                   ],
                 ),
               ),
@@ -62,8 +71,8 @@ class GradientBackground extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.primaryLight.withValues(alpha: 0.15),
-                    AppColors.primaryLight.withValues(alpha: 0.0),
+                    AppColors.lightBlue.withValues(alpha: 0.4),
+                    AppColors.lightBlue.withValues(alpha: 0.0),
                   ],
                 ),
               ),
