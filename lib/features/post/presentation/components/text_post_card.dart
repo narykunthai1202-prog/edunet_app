@@ -198,7 +198,7 @@ class TextPostCard extends StatelessWidget {
                       : Iconsax.heart,
                   count: likecount,
                   color: isLiked
-                      ? AppColors.accent
+                      ? Colors.red
                       : secondaryText,
                   textColor: isLiked
                       ? AppColors.accent

@@ -283,7 +283,7 @@ class _VideoPostCardState extends State<VideoPostCard> {
 
                         // Big Center Play Button (visible when not playing)
                         if (!isPlaying)
-                          Container(
+                          SizedBox(
                             width: 64,
                             height: 64,
                             
@@ -507,7 +507,7 @@ class _VideoPostCardState extends State<VideoPostCard> {
                               widget.isLiked ? Iconsax.heart5 : Iconsax.heart,
                               size: 21,
                               color: widget.isLiked
-                                  ? AppColors.accent
+                                  ? Colors.red
                                   : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
                             ),
                             const SizedBox(width: 5),

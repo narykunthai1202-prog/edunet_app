@@ -306,7 +306,7 @@ class _ImagePostCardState extends State<ImagePostCard> {
                             Icon(
                               widget.isLiked ? Iconsax.heart5 : Iconsax.heart,
                               size: 21,
-                              color: widget.isLiked ? AppColors.accent : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                              color: widget.isLiked ? Colors.red : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
                             ),
                             const SizedBox(width: 5),
                             Text(
