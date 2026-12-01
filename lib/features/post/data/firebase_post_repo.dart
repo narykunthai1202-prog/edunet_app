@@ -176,6 +176,26 @@ class FirebasePostRepo implements PostRepo {
   }
 
   @override
+  Future<Post?> fetchPostById(String postId) async {
+    final postSnapshot = await postscollection.doc(postId).get();
+    if (!postSnapshot.exists) return null;
+
+    final data = Map<String, dynamic>.from(
+      postSnapshot.data() as Map<String, dynamic>,
+    );
+    data['id'] ??= postSnapshot.id;
+    final post = Post.fromJson(data);
+    return post.isDeleted ? null : post;
+  }
+
+  @override
+  Future<void> incrementShareCount(String postId) async {
+    await postscollection.doc(postId).update({
+      'shareCount': FieldValue.increment(1),
+    });
+  }
+
+  @override
   Future<List<Post>> fetchPostsByUserId(String userId) async {
     try {
       final postSnapshot = await postscollection

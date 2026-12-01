@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:edunest_app/features/auth/domain/entities/app_user.dart';
 import 'package:edunest_app/features/auth/presentation/cubits/auth_cabit.dart';
+import 'package:edunest_app/features/chat/services/chat_service.dart';
+import 'package:edunest_app/features/chat/widgets/forward_contact_sheet.dart';
 import 'package:edunest_app/features/post/data/img_download_services.dart';
 import 'package:edunest_app/features/post/domain/entities/comment.dart';
 import 'package:edunest_app/features/post/domain/entities/post.dart';
+import 'package:edunest_app/features/post/domain/post_share_link.dart';
 import 'package:edunest_app/features/post/presentation/components/comment_bottom_sheet.dart';
 import 'package:edunest_app/features/post/presentation/components/image_post_card.dart';
 import 'package:edunest_app/features/post/presentation/components/likes_bottom_sheet.dart';
@@ -25,6 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:share_plus/share_plus.dart';
 
 class PostTile extends StatefulWidget {
   final Post post;
@@ -50,6 +54,7 @@ class _PostTileState extends State<PostTile> {
   late final profileCubit = context.read<ProfileCubit>();
   bool isOwnPost = false;
   bool isSaved = false;
+  int shareCount = 0;
   // ignore: unused_field
   bool _showBottomNav = true;
   //currentuser
@@ -63,6 +68,7 @@ class _PostTileState extends State<PostTile> {
   @override
   void initState() {
     super.initState();
+    shareCount = widget.post.shareCount;
     getcurrentUser();
     fetchPostUser();
     fetchTaggedUsers();
@@ -82,6 +88,15 @@ class _PostTileState extends State<PostTile> {
           showlikes();
         }
       });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant PostTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.post.id != widget.post.id ||
+        oldWidget.post.shareCount != widget.post.shareCount) {
+      shareCount = widget.post.shareCount;
     }
   }
 
@@ -493,9 +508,7 @@ class _PostTileState extends State<PostTile> {
     try {
       await ImageDownloadService.downloadImage(imageUrl);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Image downloaded successfully')),
-      );
+      showImageDownloadSuccess();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -527,22 +540,206 @@ class _PostTileState extends State<PostTile> {
     );
   }
 
-  Future<void> copyImageLink() async {
-    if (widget.post.imageUrls.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('No image link available')));
+  String get _postLink => PostShareLink.forPost(widget.post.id).toString();
+
+  void showImageDownloadSuccess() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Image downloaded successfully')),
+    );
+  }
+
+  Future<void> copyPostLink() async {
+    try {
+      await Clipboard.setData(ClipboardData(text: _postLink));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Post link copied')));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to copy post link: $error')),
+      );
+    }
+  }
+
+  Future<void> downloadVideo() async {
+    final videoUrl = widget.post.videoUrl;
+    if (videoUrl == null || videoUrl.trim().isEmpty) return;
+
+    try {
+      await ImageDownloadService.downloadVideo(videoUrl);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Video downloaded successfully')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to download video: $error')),
+      );
+    }
+  }
+
+  String get _postShareText {
+    final author = widget.post.userName.trim();
+    final parts = <String>[
+      'Post by ${author.isEmpty ? 'an EduNest user' : author} on EduNest',
+    ];
+    final text = widget.post.text.trim();
+    if (text.isNotEmpty) {
+      parts.add(text);
+    }
+    parts.add('View this post in EduNest:\n$_postLink');
+    return parts.join('\n\n');
+  }
+
+  Future<void> _sharePostToChat() async {
+    final userId = currentUser?.uid;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in to share posts in chat')),
+      );
       return;
     }
 
-    await Clipboard.setData(ClipboardData(text: widget.post.imageUrls.first));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Image link copied')));
+    final chatService = ChatService();
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => ForwardContactSheet(
+        currentUserId: userId,
+        onSelectUser: (targetUserId, targetUserName) async {
+          try {
+            await chatService.sendTextMessage(
+              senderId: userId,
+              receiverId: targetUserId,
+              text: _postShareText,
+            );
+            Object? shareCountError;
+            try {
+              await _recordPostShare();
+            } catch (error) {
+              shareCountError = error;
+            }
+            if (!mounted || !sheetContext.mounted) return;
+
+            Navigator.of(sheetContext).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  shareCountError == null
+                      ? 'Post shared with $targetUserName'
+                      : 'Post sent, but the share count could not be saved: $shareCountError',
+                ),
+              ),
+            );
+          } catch (error) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Failed to share post: $error')),
+            );
+          }
+        },
+      ),
+    );
   }
 
-  // Options shown in the "more" menu — different depending on
-  // whether the viewer owns this post.
+  Future<void> _recordPostShare() async {
+    await postCubit.incrementPostShareCount(widget.post.id);
+    if (!mounted) return;
+    setState(() {
+      shareCount++;
+    });
+  }
+
+  Future<void> _sharePostExternally() async {
+    try {
+      final renderObject = context.findRenderObject();
+      final sharePositionOrigin =
+          renderObject is RenderBox && renderObject.hasSize
+          ? renderObject.localToGlobal(Offset.zero) & renderObject.size
+          : null;
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          text: _postShareText,
+          sharePositionOrigin: sharePositionOrigin,
+        ),
+      );
+      if (result.status == ShareResultStatus.success) {
+        try {
+          await _recordPostShare();
+        } catch (error) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Shared, but the share count could not be saved: $error',
+              ),
+            ),
+          );
+        }
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to share post: $error')));
+    }
+  }
+
+  Future<void> showShareOptions() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Share Post',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 20),
+                ListTile(
+                  leading: const Icon(Iconsax.message),
+                  title: const Text('Share via Message'),
+                  onTap: () => Navigator.pop(sheetContext, 'chat'),
+                ),
+                ListTile(
+                  leading: const Icon(Iconsax.share),
+                  title: const Text('Share via Social Media'),
+                  onTap: () => Navigator.pop(sheetContext, 'external'),
+                ),
+                ListTile(
+                  leading: const Icon(Iconsax.link),
+                  title: const Text('Copy Link'),
+                  onTap: () => Navigator.pop(sheetContext, 'copy'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (!mounted) return;
+    if (choice == 'chat') {
+      await _sharePostToChat();
+    } else if (choice == 'external') {
+      await _sharePostExternally();
+    } else if (choice == 'copy') {
+      await copyPostLink();
+    }
+  }
+
   List<OptionItem> get menuOptions {
     if (isOwnPost) {
       return [
@@ -570,12 +767,17 @@ class _PostTileState extends State<PostTile> {
             value: downloadImage,
             icon: Iconsax.document_upload,
           ),
-        if (widget.post.imageUrls.isNotEmpty)
+        if (widget.post.hasVideo)
           OptionItem(
-            title: 'Copy Link',
-            value: copyImageLink,
-            icon: Iconsax.link,
+            title: 'Download video',
+            value: downloadVideo,
+            icon: Iconsax.document_upload,
           ),
+        OptionItem(
+          title: 'Copy Link',
+          value: copyPostLink,
+          icon: Iconsax.link,
+        ),
       ];
     } else {
       return [
@@ -585,12 +787,17 @@ class _PostTileState extends State<PostTile> {
             value: downloadImage,
             icon: Iconsax.document_upload,
           ),
-        if (widget.post.imageUrls.isNotEmpty)
+        if (widget.post.hasVideo)
           OptionItem(
-            title: 'Copy Link',
-            value: copyImageLink,
-            icon: Iconsax.link,
+            title: 'Download video',
+            value: downloadVideo,
+            icon: Iconsax.document_upload,
           ),
+        OptionItem(
+          title: 'Copy Link',
+          value: copyPostLink,
+          icon: Iconsax.link,
+        ),
         OptionItem(title: 'Report', value: reportPost, icon: Iconsax.flag),
       ];
     }
@@ -625,6 +832,8 @@ class _PostTileState extends State<PostTile> {
               onComment: showComments,
               onSave: toggleSavePost,
               savedcount: widget.post.savedBy.length.toString(),
+              sharecount: shareCount.toString(),
+              onShare: showShareOptions,
               isSaved: isSaved,
               commentcount: _countCommentsAndReplies(
                 widget.post.comments,
@@ -652,6 +861,8 @@ class _PostTileState extends State<PostTile> {
               onSave: toggleSavePost,
               savedcount: widget.post.savedBy.length.toString(),
               isSaved: isSaved,
+              sharecount: shareCount.toString(),
+              onShare: showShareOptions,
               commentcount: _countCommentsAndReplies(
                 widget.post.comments,
               ).toString(),
@@ -681,6 +892,8 @@ class _PostTileState extends State<PostTile> {
               ).toString(),
               onSave: toggleSavePost,
               isSaved: isSaved,
+              sharecount: shareCount.toString(),
+              onShare: showShareOptions,
               savedcount: widget.post.savedBy.length.toString(),
               privacy: widget.post.privacy,
               onprofiletap: onprofiletap,

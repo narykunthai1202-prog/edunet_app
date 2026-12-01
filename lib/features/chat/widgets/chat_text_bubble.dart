@@ -2,10 +2,47 @@ import 'package:flutter/material.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../post/domain/post_share_link.dart';
+import '../../post/presentation/pages/post_detail_page.dart';
 import '../models/message_model.dart';
 
 // Color of the double-check when the message was seen
 const Color _kSeenTick = Color(0xFFF2C6D6);
+
+class _EduNestPostLinkifier extends Linkifier {
+  const _EduNestPostLinkifier();
+
+  static final _postLinkPattern = RegExp(r'edunest://post/[^\s]+');
+
+  @override
+  List<LinkifyElement> parse(
+    List<LinkifyElement> elements,
+    LinkifyOptions options,
+  ) {
+    final linkified = <LinkifyElement>[];
+    for (final element in elements) {
+      if (element is! TextElement) {
+        linkified.add(element);
+        continue;
+      }
+
+      var lastMatchEnd = 0;
+      for (final match in _postLinkPattern.allMatches(element.text)) {
+        if (match.start > lastMatchEnd) {
+          linkified.add(
+            TextElement(element.text.substring(lastMatchEnd, match.start)),
+          );
+        }
+        linkified.add(UrlElement(match.group(0)!));
+        lastMatchEnd = match.end;
+      }
+      if (lastMatchEnd < element.text.length) {
+        linkified.add(TextElement(element.text.substring(lastMatchEnd)));
+      }
+    }
+    return linkified;
+  }
+}
 
 class ChatTextBubble extends StatelessWidget {
   final MessageModel message;
@@ -28,6 +65,16 @@ class ChatTextBubble extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final uri = Uri.parse(link.url);
+      final postId = PostShareLink.postIdFromUri(uri);
+      if (postId != null) {
+        await Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PostDetailPage(postId: postId),
+          ),
+        );
+        return;
+      }
+
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!ok) {
         messenger.showSnackBar(
@@ -167,6 +214,11 @@ class ChatTextBubble extends StatelessWidget {
             Linkify(
               text: message.text,
               onOpen: (link) => _openLink(context, link),
+              linkifiers: const [
+                _EduNestPostLinkifier(),
+                UrlLinkifier(),
+                EmailLinkifier(),
+              ],
               options: const LinkifyOptions(
                 humanize: false, // keep the full link visible
                 looseUrl: true, // also detect "google.com" without http

@@ -32,7 +32,7 @@ class _FaqTileState extends State<FaqTile> with SingleTickerProviderStateMixin {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    final cardBg = isDark ? const Color(0xFF242227) : Colors.white;
+    final cardBg = isDark ? colorScheme.surface : Colors.white;
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : colorScheme.outline.withValues(alpha: 0.15);

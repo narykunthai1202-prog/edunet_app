@@ -310,19 +310,11 @@ class PostCubit extends Cubit<PostState> {
   }
 
   Future<Post?> getPostById(String postId) async {
-    try {
-      final posts = await postRepo.fetchAllPosts();
+    return postRepo.fetchPostById(postId);
+  }
 
-      for (final post in posts) {
-        if (post.id == postId) {
-          return post;
-        }
-      }
-
-      return null;
-    } catch (e) {
-      return null;
-    }
+  Future<void> incrementPostShareCount(String postId) async {
+    await postRepo.incrementShareCount(postId);
   }
 
   // Load all posts

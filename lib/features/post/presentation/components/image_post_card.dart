@@ -21,6 +21,7 @@ class ImagePostCard extends StatefulWidget {
   final bool isLiked;
   final String likecount;
   final String commentcount;
+  final String sharecount;
   final VoidCallback? onprofiletap;
   final bool isSaved;
   final String savedcount;
@@ -43,6 +44,7 @@ class ImagePostCard extends StatefulWidget {
     required this.isLiked,
     required this.likecount,
     required this.commentcount,
+    this.sharecount = '0',
     this.onprofiletap,
     required this.isSaved,
     required this.savedcount,
@@ -373,10 +375,27 @@ class _ImagePostCardState extends State<ImagePostCard> {
                       // Share
                       GestureDetector(
                         onTap: widget.onShare,
-                        child: Icon(
-                          Iconsax.send_2,
-                          size: 21,
-                          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Iconsax.send_2,
+                              size: 21,
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              widget.sharecount,
+                              style: AppTextStyles.labelSmall.copyWith(
+                                color: isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

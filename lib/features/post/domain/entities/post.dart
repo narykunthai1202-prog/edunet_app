@@ -15,6 +15,7 @@ class Post {
   final List<Comment> comments;
   final String privacy;
   final List<String> savedBy;
+  final int shareCount;
   final List<String>? taggedUserIds;
   final bool isDeleted;
   final DateTime? deletedAt;
@@ -34,6 +35,7 @@ class Post {
     required this.comments,
     required this.privacy,
     required this.savedBy,
+    this.shareCount = 0,
     this.taggedUserIds = const [],
     this.isDeleted = false,
     this.deletedAt,
@@ -51,6 +53,7 @@ class Post {
     String? text,
     String? privacy,
     List<String>? taggedUserIds,
+    int? shareCount,
     bool? isDeleted,
     DateTime? deletedAt,
     String? deletedBy,
@@ -69,6 +72,7 @@ class Post {
       comments: comments,
       privacy: privacy ?? this.privacy,
       savedBy: savedBy,
+      shareCount: shareCount ?? this.shareCount,
       taggedUserIds: taggedUserIds ?? this.taggedUserIds,
       isDeleted: isDeleted ?? this.isDeleted,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -91,6 +95,7 @@ class Post {
       'comments': comments.map((comment) => comment.toJson()).toList(),
       'privacy': privacy,
       'savedBy': savedBy,
+      'shareCount': shareCount,
       'taggedUserIds': taggedUserIds,
       'isDeleted': isDeleted,
       'deletedAt': deletedAt != null ? Timestamp.fromDate(deletedAt!) : null,
@@ -174,6 +179,9 @@ class Post {
 
       // IMPORTANT: must be a List, not ""
       savedBy: List<String>.from(json['savedBy'] ?? []),
+      shareCount: json['shareCount'] is num
+          ? (json['shareCount'] as num).toInt()
+          : 0,
       taggedUserIds: List<String>.from(json['taggedUserIds'] ?? []),
       isDeleted: isDeleted,
       deletedAt: deletedAt,

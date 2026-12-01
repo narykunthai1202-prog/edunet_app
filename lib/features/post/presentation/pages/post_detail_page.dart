@@ -26,6 +26,7 @@ class PostDetailPage extends StatefulWidget {
 class _PostDetailPageState extends State<PostDetailPage> {
   Post? post;
   ProfileUser? currentUser;
+  String? loadError;
   bool isLoading = true;
   late final postCubit = context.read<PostCubit>();
   late final prifleCubit = context.read<ProfileCubit>();
@@ -38,14 +39,22 @@ class _PostDetailPageState extends State<PostDetailPage> {
   }
 
   Future<void> loadPost() async {
-    final result = await context.read<PostCubit>().getPostById(widget.postId);
+    try {
+      final result = await context.read<PostCubit>().getPostById(widget.postId);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      post = result;
-      isLoading = false;
-    });
+      setState(() {
+        post = result;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        loadError = error.toString();
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -73,9 +82,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
           : post == null
-          ? const Center(
+          ? Center(
               child: Text(
-                'Post not found',
+                loadError == null
+                    ? 'Post not found'
+                    : 'Could not load post: $loadError',
                 style: TextStyle(color: Colors.grey, fontSize: 15),
               ),
             )

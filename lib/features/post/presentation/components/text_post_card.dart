@@ -20,6 +20,7 @@ class TextPostCard extends StatelessWidget {
   final bool isLiked;
   final String likecount;
   final String commentcount;
+  final String sharecount;
   final VoidCallback? onprofiletap;
   final bool isSaved;
   final String savedcount;
@@ -41,6 +42,7 @@ class TextPostCard extends StatelessWidget {
     this.trailing,
     required this.likecount,
     required this.commentcount,
+    this.sharecount = '0',
     this.onprofiletap,
     required this.isSaved,
     required this.savedcount,
@@ -242,10 +244,23 @@ class TextPostCard extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: const EdgeInsets.all(5),
-                    child: Icon(
-                      Iconsax.send_2,
-                      size: 19,
-                      color: secondaryText,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Iconsax.send_2,
+                          size: 19,
+                          color: secondaryText,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          sharecount,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: secondaryText,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

@@ -3,6 +3,8 @@ import 'package:edunest_app/features/post/domain/entities/post.dart';
 
 abstract class PostRepo {
   Future<List<Post>> fetchAllPosts();
+  Future<Post?> fetchPostById(String postId);
+  Future<void> incrementShareCount(String postId);
   Future<void> createPost(Post post);
   Future<void> deletePost(String postId, {String? userId});
   Future<List<Post>> fetchPostsByUserId(String userId);
