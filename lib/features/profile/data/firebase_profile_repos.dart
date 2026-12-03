@@ -8,6 +8,22 @@ import 'package:edunest_app/features/profile/domain/repos/profile_repo.dart';
 class FirebaseProfileRepos implements ProfileRepo {
   final FirebaseFirestore firebaseFirestore = FirebaseFirestore.instance;
   final cloudinaryService = CloudinaryService.instance;
+
+  Future<List<String>> _filterExistingUserIds(List<String> uids) async {
+    if (uids.isEmpty) return const [];
+
+    final uniqueIds = uids.toSet().toList();
+    final snapshots = await Future.wait(
+      uniqueIds.map(
+        (uid) => firebaseFirestore.collection('users').doc(uid).get(),
+      ),
+    );
+    return snapshots
+        .where((snapshot) => snapshot.exists)
+        .map((snapshot) => snapshot.id)
+        .toList();
+  }
+
   @override
   Future<ProfileUser?> fetchUserProfile(String uid) async {
     try {
@@ -26,8 +42,12 @@ class FirebaseProfileRepos implements ProfileRepo {
       if (data == null) return null;
 
       print(data);
-      final followers = List<String>.from(data['followers'] ?? []);
-      final following = List<String>.from(data['following'] ?? []);
+      final followers = await _filterExistingUserIds(
+        List<String>.from(data['followers'] ?? []),
+      );
+      final following = await _filterExistingUserIds(
+        List<String>.from(data['following'] ?? []),
+      );
 
       return ProfileUser(
         uid: uid,

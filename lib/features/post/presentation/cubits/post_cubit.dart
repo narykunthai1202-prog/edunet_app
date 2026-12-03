@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edunest_app/core/services/cloudinary_deletion_service.dart';
 import 'package:edunest_app/core/services/cloudinary_services.dart';
 import 'package:edunest_app/features/notifications/data/repositories/firebase_notification_repo.dart';
 import 'package:edunest_app/features/notifications/domain/entities/notification.dart';
@@ -24,11 +25,7 @@ class PostCubit extends Cubit<PostState> {
   }) : super(PostInitialState());
 
   // Create a new post
-  Future<void> createPost(
-    Post post, {
-    List<File>? image,
-    File? video,
-  }) async {
+  Future<void> createPost(Post post, {List<File>? image, File? video}) async {
     try {
       emit(PostUploadingState(progress: 0.05));
 
@@ -430,6 +427,16 @@ class PostCubit extends Cubit<PostState> {
   }) async {
     try {
       emit(PostUploadingState());
+      final retainedImageUrls = imageUrls.toSet();
+      for (final imageUrl in post.imageUrls.toSet().difference(
+        retainedImageUrls,
+      )) {
+        await CloudinaryDeletionService.instance.deletePostMedia(
+          postId: post.id,
+          url: imageUrl,
+        );
+      }
+
       final updatePost = post.copyWith(
         text: text,
         privacy: privacy,
@@ -439,6 +446,7 @@ class PostCubit extends Cubit<PostState> {
       await fetchAllPostsbypublic();
     } catch (e) {
       emit(PostErrorState(message: 'Failed to edit post: $e'));
+      rethrow;
     }
   }
 

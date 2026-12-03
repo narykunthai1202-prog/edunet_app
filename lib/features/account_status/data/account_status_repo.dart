@@ -1,4 +1,3 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -7,6 +6,10 @@ import 'package:edunest_app/features/auth/domain/entities/app_user.dart';
 class AccountStatusRepo {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static final Future<void> _googleSignInInitialization = GoogleSignIn.instance
+      .initialize(
+        serverClientId: '16916775507-1f86dft3upsojobbeiqn8k16psnv4b0g.apps.googleusercontent.com',
+      );
 
   User? get currentFirebaseUser => _firebaseAuth.currentUser;
 
@@ -58,49 +61,100 @@ class AccountStatusRepo {
   }
 
   /// Permanently deletes the user account and cascading data
-  Future<void> deleteAccount({
-    String? currentPassword,
-  }) async {
-    final user = _firebaseAuth.currentUser;
-    if (user == null) {
-      throw Exception('No authenticated user found.');
-    }
-
-    // 1. Re-authenticate before sensitive deletion
-    final isGoogleUser = user.providerData
-        .any((p) => p.providerId == 'google.com');
-
-    if (isGoogleUser) {
-      final googleSignIn = GoogleSignIn.instance;
-      final googleAccount = await googleSignIn.authenticate();
-      final idToken = googleAccount.authentication.idToken;
-      if (idToken == null) {
-        throw Exception('Google re-authentication did not return an ID token.');
+  Future<void> deleteAccount({String? currentPassword}) async {
+    try {
+      final user = _firebaseAuth.currentUser;
+      if (user == null) {
+        throw Exception('No authenticated user found.');
       }
-      final credential = GoogleAuthProvider.credential(idToken: idToken);
-      await user.reauthenticateWithCredential(credential);
-    } else if (currentPassword != null && currentPassword.isNotEmpty) {
-      final email = user.email;
-      if (email == null || email.isEmpty) {
-        throw Exception('No email address is associated with this account.');
-      }
-      final credential = EmailAuthProvider.credential(
-        email: email,
-        password: currentPassword,
-      );
-      await user.reauthenticateWithCredential(credential);
-    } else {
-      throw Exception(
-        'Password re-authentication is required to delete your account.',
-      );
-    }
 
-    await user.getIdToken(true);
-    final result = await FirebaseFunctions.instanceFor(
-      region: 'us-central1',
-    ).httpsCallable('deleteAccountData').call();
-    if (result.data is! Map || result.data['success'] != true) {
-      throw Exception('The account deletion service did not confirm deletion.');
+      final isGoogleUser = user.providerData.any(
+        (provider) => provider.providerId == 'google.com',
+      );
+
+      if (isGoogleUser) {
+        await _googleSignInInitialization;
+
+        final googleSignIn = GoogleSignIn.instance;
+        if (!googleSignIn.supportsAuthenticate()) {
+          throw Exception(
+            'Google re-authentication is not supported on this device.',
+          );
+        }
+
+        final googleAccount = await googleSignIn.authenticate();
+        final idToken = googleAccount.authentication.idToken;
+        if (idToken == null) {
+          throw Exception(
+            'Google re-authentication did not return an ID token.',
+          );
+        }
+
+        final credential = GoogleAuthProvider.credential(idToken: idToken);
+        await user.reauthenticateWithCredential(credential);
+      } else {
+        if (currentPassword == null || currentPassword.isEmpty) {
+          throw Exception(
+            'Password re-authentication is required to delete your account.',
+          );
+        }
+
+        final email = user.email;
+        if (email == null || email.isEmpty) {
+          throw Exception('No email address is associated with this account.');
+        }
+
+        final credential = EmailAuthProvider.credential(
+          email: email,
+          password: currentPassword,
+        );
+        await user.reauthenticateWithCredential(credential);
+      }
+
+      final users = await _firestore.collection('users').get();
+      final writes = <DocumentReference<Map<String, dynamic>>>[];
+      for (final profile in users.docs) {
+        if (profile.id == user.uid) continue;
+        writes.add(profile.reference);
+      }
+      for (var index = 0; index < writes.length; index += 400) {
+        final batch = _firestore.batch();
+        for (final reference
+            in writes.skip(index).take(400).toList(growable: false)) {
+          batch.update(reference, {
+            'followers': FieldValue.arrayRemove([user.uid]),
+            'following': FieldValue.arrayRemove([user.uid]),
+          });
+        }
+        await batch.commit();
+      }
+
+      await _firestore.collection('users').doc(user.uid).delete();
+      await user.delete();
+      await _firebaseAuth.signOut();
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'wrong-password':
+        case 'invalid-credential':
+          throw Exception('The password entered is incorrect.');
+        case 'requires-recent-login':
+          throw Exception(
+            'Please log out and log in again before deleting your account.',
+          );
+        case 'network-request-failed':
+          throw Exception(
+            'A network error occurred. Check your connection and try again.',
+          );
+        case 'too-many-requests':
+          throw Exception('Too many attempts. Please wait and try again.');
+        default:
+          throw Exception(
+            e.message ?? 'Could not re-authenticate your account.',
+          );
+      }
+    } catch (e) {
+      if (e is Exception) rethrow;
+      throw Exception('Could not delete your account: $e');
     }
   }
 }

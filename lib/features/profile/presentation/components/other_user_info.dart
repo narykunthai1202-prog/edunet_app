@@ -15,6 +15,7 @@ class OtherUserInfo extends StatefulWidget {
   final String usernickname;
   final String major;
   final void Function()? onpressed;
+  final VoidCallback? onMessage;
   final VoidCallback? onTapFollowers;
   final VoidCallback? onTapFollowing;
 
@@ -33,6 +34,7 @@ class OtherUserInfo extends StatefulWidget {
     required this.userbios,
     required this.usernickname,
     required this.onpressed,
+    this.onMessage,
     required this.isfollow,
     required this.major,
     required this.isFollowedByUser,
@@ -167,14 +169,58 @@ class _OtherUserInfoState extends State<OtherUserInfo> {
                         style: TextStyle(fontSize: 15),
                       ),
                     const SizedBox(height: 10),
-                    // Follow button
-                    FollowButton(
-                      ontap: widget.onpressed,
-                      height: 10,
-                      width: 25,
-                      radius: BorderRadius.circular(15),
-                      isFollowing: widget.isfollow,
-                      isFollowedByUser: widget.isFollowedByUser,
+                    Row(
+                      children: [
+                        if (widget.isfollow &&
+                            widget.isFollowedByUser &&
+                            widget.onMessage != null)
+                          MaterialButton(
+                            onPressed: widget.onMessage,
+                            minWidth: 0,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Iconsax.message,
+                                    size: 16,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'Message',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        else
+                          FollowButton(
+                            ontap: widget.onpressed,
+                            height: 10,
+                            width: 25,
+                            radius: BorderRadius.circular(15),
+                            isFollowing: widget.isfollow,
+                            isFollowedByUser: widget.isFollowedByUser,
+                          ),
+                      ],
                     ),
                   ],
                 ),

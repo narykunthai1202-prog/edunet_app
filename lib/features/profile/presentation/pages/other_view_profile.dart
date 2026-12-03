@@ -1,4 +1,5 @@
 import 'package:edunest_app/features/auth/presentation/cubits/auth_cabit.dart';
+import 'package:edunest_app/features/chat/views/chat_view.dart';
 import 'package:edunest_app/features/post/presentation/components/my_bubble.dart';
 import 'package:edunest_app/features/profile/domain/entities/profile_user.dart';
 import 'package:edunest_app/features/profile/presentation/components/about_section.dart';
@@ -21,39 +22,40 @@ class OtherViewProfile extends StatefulWidget {
 
 class _OtherViewProfileState extends State<OtherViewProfile> {
   late final profilecubit = context.read<ProfileCubit>();
-  final FirebaseSecurityPrivacyRepo _privacyRepo = FirebaseSecurityPrivacyRepo();
+  final FirebaseSecurityPrivacyRepo _privacyRepo =
+      FirebaseSecurityPrivacyRepo();
   String _profileVisibility = 'Public';
   ProfileUser? _user;
   bool _loading = true;
   String? _error;
   bool _showPosts = true;
-bool get _canViewAbout {
-  if (_user == null) return false;
+  bool get _canViewAbout {
+    if (_user == null) return false;
 
-  final currentUid = context.read<AuthCubit>().currentUser?.uid;
+    final currentUid = context.read<AuthCubit>().currentUser?.uid;
 
-  // Profile owner can always view their own About section.
-  if (currentUid == widget.uid) return true;
+    // Profile owner can always view their own About section.
+    if (currentUid == widget.uid) return true;
 
-  switch (_profileVisibility) {
-    case 'Public':
-      return true;
+    switch (_profileVisibility) {
+      case 'Public':
+        return true;
 
-    case 'Friend':
-      if (currentUid == null) return false;
+      case 'Friend':
+        if (currentUid == null) return false;
 
-      // Both users must follow each other.
-      return _user!.followers.contains(currentUid) &&
-          _user!.following.contains(currentUid);
+        // Both users must follow each other.
+        return _user!.followers.contains(currentUid) &&
+            _user!.following.contains(currentUid);
 
-    case 'private':
-      return false;
+      case 'private':
+        return false;
 
-    default:
-      // Unknown setting: deny access by default.
-      return false;
+      default:
+        // Unknown setting: deny access by default.
+        return false;
+    }
   }
-}
 
   @override
   void initState() {
@@ -86,48 +88,67 @@ bool get _canViewAbout {
     profilecubit.toggleFollow(currentUid, widget.uid);
   }
 
+  void _openChat() {
+    final currentUid = context.read<AuthCubit>().currentUser?.uid;
+    final user = _user;
+    if (currentUid == null || user == null) return;
+
+    final ids = [currentUid, user.uid]..sort();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChatView(
+          currentUserId: currentUid,
+          receiverId: user.uid,
+          receiverName: user.name,
+          chatId: ids.join('_'),
+          peerId: user.uid,
+        ),
+      ),
+    );
+  }
+
   int _postCount = 0;
   Future<void> _loadProfile() async {
-  try {
-    final user = await profilecubit.getUserProfile(widget.uid);
+    try {
+      final user = await profilecubit.getUserProfile(widget.uid);
 
-    if (user == null) {
+      if (user == null) {
+        if (!mounted) return;
+
+        setState(() {
+          _loading = false;
+          _error = 'User not found';
+        });
+        return;
+      }
+
+      final results = await Future.wait([
+        profilecubit.getPostCount(widget.uid),
+        _privacyRepo.fetchPrivacySettings(widget.uid),
+      ]);
+
+      if (!mounted) return;
+
+      final postCount = results[0] as int;
+      final settings = results[1] as Map<String, dynamic>;
+
+      setState(() {
+        _user = user;
+        _postCount = postCount;
+        _profileVisibility = settings['profileVisibility'] ?? 'Public';
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
       if (!mounted) return;
 
       setState(() {
         _loading = false;
-        _error = 'User not found';
+        _error = e.toString();
       });
-      return;
     }
-
-    final results = await Future.wait([
-      profilecubit.getPostCount(widget.uid),
-      _privacyRepo.fetchPrivacySettings(widget.uid),
-    ]);
-
-    if (!mounted) return;
-
-    final postCount = results[0] as int;
-    final settings = results[1] as Map<String, dynamic>;
-
-    setState(() {
-      _user = user;
-      _postCount = postCount;
-      _profileVisibility =
-          settings['profileVisibility'] ?? 'Public';
-      _loading = false;
-      _error = null;
-    });
-  } catch (e) {
-    if (!mounted) return;
-
-    setState(() {
-      _loading = false;
-      _error = e.toString();
-    });
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +175,6 @@ bool get _canViewAbout {
                         icon: const Icon(Iconsax.arrow_left),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
-                     
                     ],
                   ),
                 ),
@@ -165,6 +185,7 @@ bool get _canViewAbout {
                   usernickname: user.nickname,
                   major: user.major,
                   onpressed: followButtonPresssed,
+                  onMessage: _openChat,
 
                   // Current user follows the other user
                   isfollow: user.followers.contains(currentUid),
@@ -199,49 +220,49 @@ bool get _canViewAbout {
                   ),
                 ),
                 Padding(
-  padding: const EdgeInsets.symmetric(
-    horizontal: 15,
-    vertical: 3,
-  ),
-  child: Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      if (_canViewAbout) ...[
-        MyBubble(
-          text: 'About',
-          iconData: Iconsax.information,
-          isSelected: !_showPosts,
-          onTap: () {
-            setState(() {
-              _showPosts = false;
-            });
-          },
-        ),
-        const SizedBox(width: 5),
-      ],
-      MyBubble(
-        text: 'Posts',
-        iconData: Iconsax.book,
-        isSelected: _showPosts,
-        onTap: () {
-          setState(() {
-            _showPosts = true;
-          });
-        },
-      ),
-    ],
-  ),
-),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 3,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_canViewAbout) ...[
+                        MyBubble(
+                          text: 'About',
+                          iconData: Iconsax.information,
+                          isSelected: !_showPosts,
+                          onTap: () {
+                            setState(() {
+                              _showPosts = false;
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 5),
+                      ],
+                      MyBubble(
+                        text: 'Posts',
+                        iconData: Iconsax.book,
+                        isSelected: _showPosts,
+                        onTap: () {
+                          setState(() {
+                            _showPosts = true;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 5),
-               _showPosts || !_canViewAbout
-    ? Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: ListViewPostByprivacy(
-          uid: widget.uid,
-          viewerUid: currentUid,
-        ),
-      )
-    : AboutSection(user: user),
+                _showPosts || !_canViewAbout
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: ListViewPostByprivacy(
+                          uid: widget.uid,
+                          viewerUid: currentUid,
+                        ),
+                      )
+                    : AboutSection(user: user),
                 // rest of your body
               ],
             ),

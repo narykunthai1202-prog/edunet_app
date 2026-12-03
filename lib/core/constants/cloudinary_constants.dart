@@ -1,5 +1,8 @@
 class CloudinaryConstants {
   static const String cloudName = "kujj9tvr";
+  static const String deleteApiBaseUrl = String.fromEnvironment(
+    'CLOUDINARY_DELETE_API_BASE_URL',
+  );
 
   // Upload Presets
   static const String uploadPreset = "edunest";
@@ -19,4 +22,3 @@ class CloudinaryConstants {
     return videoUrl.replaceAll(RegExp(r'\.[a-zA-Z0-9]+$'), '.jpg');
   }
 }
-

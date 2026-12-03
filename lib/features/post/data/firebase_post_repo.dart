@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edunest_app/core/services/cloudinary_deletion_service.dart';
 import 'package:edunest_app/features/post/domain/entities/comment.dart';
 import 'package:edunest_app/features/post/domain/entities/post.dart';
 
@@ -83,6 +84,17 @@ class FirebasePostRepo implements PostRepo {
         throw Exception('Only the post owner can permanently delete this post');
       }
 
+      for (final url in {
+        ...List<String>.from(data['imageUrls'] ?? const []),
+        if (data['imageUrl'] is String) data['imageUrl'] as String,
+        if (data['videoUrl'] is String) data['videoUrl'] as String,
+      }) {
+        await CloudinaryDeletionService.instance.deletePostMedia(
+          postId: postId,
+          url: url,
+        );
+      }
+
       await postscollection.doc(postId).delete();
     } catch (e) {
       throw Exception('Failed to permanently delete post: $e');
@@ -112,7 +124,7 @@ class FirebasePostRepo implements PostRepo {
           final diff = now.difference(post.deletedAt!);
           if (diff.inDays >= 30) {
             // Expired -> permanently delete
-            await postscollection.doc(doc.id).delete();
+            await permanentlyDeletePost(doc.id, userId);
             continue;
           }
         }

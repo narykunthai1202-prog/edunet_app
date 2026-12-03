@@ -1,0 +1,7 @@
+{
+  "name": "edunest-cloudinary-api",
+  "private": true,
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}
