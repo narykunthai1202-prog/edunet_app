@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:edunest_app/features/profile/domain/entities/profile_user.dart';
 
 import '../../data/firebase_security_privacy_repo.dart';
