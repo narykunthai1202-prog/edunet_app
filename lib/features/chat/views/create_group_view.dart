@@ -31,9 +31,7 @@ static const _card = Color(0xFFFFFFFF);       // card surface
 static const _border = Color(0xFFDCE5EF);     // card border
 static const _ink = Color(0xFF263747);        // dark slate text
 static const _muted = Color(0xFF718096);      // muted text
-static const _soft = Color(0xFFEAF2FA);       // tiles / placeholders
-static const _track = Color(0xFFF5F8FC);      // tab bar background
-static const _chip = Color(0xFFEAF2FA);       // small chips
+static const _soft = Color(0xFFEAF2FA);       // tiles / placeholders      // small chips
 
   final GroupService _service = GroupService();
   final TextEditingController _nameController = TextEditingController();

@@ -109,18 +109,6 @@ class _ChatListViewState extends State<ChatListView>
 
   bool _isGroup(Map<String, dynamic> d) => d['isGroup'] == true;
 
-  bool _isBlockedConversation(
-    Map<String, dynamic> data,
-    Set<String> blockedUserIds,
-  ) {
-    if (_isGroup(data)) return false;
-
-    final peerId = _targetId(data);
-    return blockedUserIds.contains(peerId) ||
-        data['blockedBy_$_currentUserId'] == true ||
-        data['blockedBy_$peerId'] == true;
-  }
-
   /// Groups use their document id; 1-to-1 chats use the sorted user ids.
   String _chatIdFor(String docId, Map<String, dynamic> d) =>
       _isGroup(d) ? docId : _buildChatId(_targetId(d));
@@ -148,8 +136,7 @@ class _ChatListViewState extends State<ChatListView>
   }
 
   /// NEW: preview text for a group, with real names instead of user ids.
-  ///  - normal message  -> "You: hi" / "Luin Niun: hi"
-  ///  - system message  -> ids inside the text are replaced by names
+ 
   Future<String> _groupPreviewFor(String raw, String senderId) {
     final key = '$senderId|$raw';
     return _previewFutures.putIfAbsent(key, () async {
@@ -213,12 +200,13 @@ class _ChatListViewState extends State<ChatListView>
               builder: (context, settingsSnap) {
                 final settings = settingsSnap.data ?? {};
 
-                return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(_currentUserId)
-                      .snapshots(),
-                  builder: (context, blockedUsersSnapshot) {
+                return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+  stream: FirebaseFirestore.instance
+      .collection('users')
+      .doc(_currentUserId)
+      .collection('blocked')
+      .snapshots(),
+  builder: (context, blockedUsersSnapshot) {
                     if (blockedUsersSnapshot.hasError) {
                       return Center(
                         child: Text(
@@ -231,12 +219,6 @@ class _ChatListViewState extends State<ChatListView>
                         ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     }
-
-                    final blockedUsers = blockedUsersSnapshot.data
-                        ?.data()?['blockedUsers'];
-                    final blockedUserIds = blockedUsers is Iterable
-                        ? blockedUsers.whereType<String>().toSet()
-                        : <String>{};
 
                     return StreamBuilder<QuerySnapshot>(
                       stream: FirebaseFirestore.instance
@@ -257,16 +239,32 @@ class _ChatListViewState extends State<ChatListView>
                         }
 
                         final chatDocs = snapshot.data?.docs ?? [];
+                        // IDs of users currently blocked by this account.
+              final blockedUserIds = blockedUsersSnapshot.data?.docs
+             .map((doc) => doc.id)
+             .toSet() ??
+               <String>{};
 
                         // Keep blocked one-to-one chats out of every tab and count.
                         final base = chatDocs.where((doc) {
-                          final data = doc.data() as Map<String, dynamic>;
-                          final s =
-                              settings[_chatIdFor(doc.id, data)] ??
-                              <String, dynamic>{};
-                          return s['deleted'] != true &&
-                              !_isBlockedConversation(data, blockedUserIds);
-                        }).toList();
+                    final data = doc.data() as Map<String, dynamic>;
+
+  // Keep groups visible.
+  // Hide one-to-one chats with users currently blocked by this account.
+  if (!_isGroup(data)) {
+    final targetUserId = _targetId(data);
+
+    if (blockedUserIds.contains(targetUserId)) {
+      return false;
+    }
+  }
+
+  final s = settings[_chatIdFor(doc.id, data)] ??
+      <String, dynamic>{};
+
+  // Keep deleted chats hidden.
+  return s['deleted'] != true;
+}).toList();
 
                         final unreadChats = base
                             .where(

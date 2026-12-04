@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:edunest_app/features/chat/views/chat_profile_view.dart';
 import 'package:edunest_app/features/chat/widgets/chat_extras.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:edunest_app/features/profile/presentation/pages/other_view_profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:edunest_app/features/profile/presentation/pages/view_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -36,9 +36,7 @@ const Color _kPlum = Color(0xFF153D70);
 const Color _kFileColor = Color(0xFF153D70);
 
 const Color _kNavy = Color(0xFF153D70);
-const Color _kLightBlue = Color(0xFFEAF2FA);
-const Color _kDarkSlate = Color(0xFF263747);
-const Color _kWhite = Color(0xFFFFFFFF);
+
 
 class ChatView extends StatefulWidget {
   final String currentUserId;
@@ -908,10 +906,9 @@ class _ChatViewState extends State<ChatView> {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => ViewProfile(
+                  builder: (_) => OtherViewProfile(
                     uid: widget.receiverId,
-                    onDrawerOpened: null,
-                    onDrawerClosed: null,
+               
                   ),
                 ),
               ),

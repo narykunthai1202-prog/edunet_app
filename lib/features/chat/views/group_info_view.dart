@@ -30,7 +30,7 @@ class GroupInfoView extends StatefulWidget {
 class _GroupInfoViewState extends State<GroupInfoView> {
   // 🎨 Screen colors (edit here to restyle the whole screen)
   static const _navy = Color(0xFF153D70);       // main accent
-static const _blue = Color(0xFF4779AE);       // gradient end
+      // gradient end
 static const _lightBlue = Color(0xFFEAF2FA);  // selected tab / count badge
 static const _card = Color(0xFFFFFFFF);       // card surface
 static const _border = Color(0xFFDCE5EF);     // card border
@@ -38,7 +38,7 @@ static const _ink = Color(0xFF263747);        // dark slate text
 static const _muted = Color(0xFF718096);      // muted text
 static const _soft = Color(0xFFEAF2FA);       // tiles / placeholders
 static const _track = Color(0xFFF5F8FC);      // tab bar background
-static const _chip = Color(0xFFEAF2FA);       // small chips
+     // small chips
 
   final GroupService _service = GroupService();
   bool _busy = false;
