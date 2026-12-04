@@ -34,9 +34,9 @@ class EmojiStickerPanel extends StatelessWidget {
         child: Column(
           children: [
             const TabBar(
-              labelColor: Color(0xFF2563EB),
+              labelColor: Color(0xFF6B4A5B),
               unselectedLabelColor: Color(0xFF94A3B8),
-              indicatorColor: Color(0xFF2563EB),
+              indicatorColor: Color(0xFF6B4A5B),
               tabs: [
                 Tab(icon: Icon(Icons.emoji_emotions_outlined)),
                 Tab(icon: Icon(Icons.sticky_note_2_outlined)),
@@ -240,7 +240,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
             : const CircularProgressIndicator(color: Colors.white),
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF2563EB),
+        backgroundColor: const Color(0xFF6B4A5B),
         onPressed: () =>
             setState(() => _c.value.isPlaying ? _c.pause() : _c.play()),
         child: Icon(_c.value.isPlaying ? Icons.pause : Icons.play_arrow),

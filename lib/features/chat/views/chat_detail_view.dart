@@ -220,7 +220,9 @@ Future<void> _checkBlockStatus() async {
                         margin: const EdgeInsets.symmetric(vertical: 4),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          color: isMe ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                          color: isMe
+                              ? const Color(0xFF6B4A5B)
+                              : const Color(0xFFF7ECEF),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
@@ -278,7 +280,10 @@ Future<void> _checkBlockStatus() async {
                       const SizedBox(width: 8),
                       _isTyping
                           ? IconButton(
-                              icon: const Icon(Icons.send, color: Color(0xFF2563EB)),
+                              icon: const Icon(
+                                Icons.send,
+                                color: Color(0xFF6B4A5B),
+                              ),
                               onPressed: () => _sendTextMessage(chatRoomId),
                             )
                           : Obx(() {

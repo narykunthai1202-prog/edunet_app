@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../post/domain/post_share_link.dart';
 import '../../post/presentation/pages/post_detail_page.dart';
+import 'chat_palette.dart';
 import '../models/message_model.dart';
 
 // Color of the double-check when the message was seen
@@ -90,12 +91,10 @@ class ChatTextBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
-    final textColor = isMe ? Colors.white : colors.onSurface;
-    // Light blue on my blue bubble, normal blue on the other person's bubble.
-    final linkColor =
-        isMe ? const Color(0xFFBFDBFE) : const Color(0xFF2563EB);
+    final textColor = isMe ? Colors.white : palette.ink;
+    final linkColor = isMe ? const Color(0xFFF2C6D6) : palette.plum;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -103,9 +102,7 @@ class ChatTextBubble extends StatelessWidget {
         maxWidth: MediaQuery.of(context).size.width * 0.75,
       ),
       decoration: BoxDecoration(
-        color: isMe
-            ? const Color.fromARGB(255, 43, 92, 238)
-            : colors.surfaceContainerHighest,
+        color: isMe ? palette.plum : palette.surface,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           if (!isMe)
@@ -151,13 +148,13 @@ class ChatTextBubble extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isMe
                     ? Colors.white.withValues(alpha: 0.2)
-                    : colors.surface,
+                    : palette.canvas,
                 borderRadius: BorderRadius.circular(8),
                 border: Border(
                   left: BorderSide(
                     color: isMe
                         ? Colors.white
-                        : const Color.fromARGB(255, 192, 187, 190),
+                        : palette.rose,
                     width: 3,
                   ),
                 ),
@@ -181,7 +178,7 @@ class ChatTextBubble extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: isMe ? Colors.white70 : colors.onSurface,
+                            color: isMe ? Colors.white70 : palette.ink,
                           ),
                         ),
                       ],
@@ -192,7 +189,7 @@ class ChatTextBubble extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
-                        color: isMe ? Colors.white70 : colors.onSurface,
+                        color: isMe ? Colors.white70 : palette.ink,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -244,9 +241,9 @@ class ChatTextBubble extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: colors.surface,
+                    color: palette.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
+                    border: Border.all(color: palette.border),
                   ),
                   child: Text(emoji, style: const TextStyle(fontSize: 12)),
                 );
@@ -263,7 +260,7 @@ class ChatTextBubble extends StatelessWidget {
                 formattedTime,
                 style: TextStyle(
                   fontSize: 10,
-                  color: isMe ? Colors.white70 : colors.onSurfaceVariant,
+                  color: isMe ? Colors.white70 : palette.muted,
                 ),
               ),
               if (isMe) ...[

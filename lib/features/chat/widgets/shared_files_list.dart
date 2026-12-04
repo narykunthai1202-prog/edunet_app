@@ -190,7 +190,7 @@ class _SharedFilesListState extends State<SharedFilesList> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(_iconFor(name),
-                    color: const Color(0xFF2563EB), size: 22),
+                    color: const Color(0xFF6B4A5B), size: 22),
               ),
               title: Text(
                 name,

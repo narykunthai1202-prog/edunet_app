@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/group_service.dart';
+import '../widgets/chat_palette.dart';
 import '../widgets/member_profile_tile.dart';
 import 'group_chat_view.dart';
 import 'member_picker_view.dart';
@@ -22,16 +23,17 @@ class CreateGroupView extends StatefulWidget {
 
 class _CreateGroupViewState extends State<CreateGroupView> {
   // 🎨 Screen colors (edit here to restyle the whole screen)
-  static const _plum = Color(0xFF6B4A5B); // main accent
-  static const _rose = Color(0xFFE0BCC4); // dusty rose badges
-  static const _card = Color(0xFFEEE8E7); // card surface
-  static const _border = Color(0xFFDDD2CF); // card border
-  static const _field = Color(0xFFE5DFDC); // input / row background
-  static const _ring = Color(0xFFF3EDEB); // avatar ring
-  static const _textDark = Color(0xFF3A2A32); // dark plum-brown text
-  static const _muted = Color(0xFF7A6670); // muted text
-  static const _disabled = Color(0xFFCBBFC3); // disabled button
-  static const _danger = Color(0xFFC2674B); // remove member
+  // EduNest color palette
+static const _navy = Color(0xFF153D70);       // main accent
+static const _blue = Color(0xFF4779AE);       // gradient end
+static const _lightBlue = Color(0xFFEAF2FA);  // selected tab / count badge
+static const _card = Color(0xFFFFFFFF);       // card surface
+static const _border = Color(0xFFDCE5EF);     // card border
+static const _ink = Color(0xFF263747);        // dark slate text
+static const _muted = Color(0xFF718096);      // muted text
+static const _soft = Color(0xFFEAF2FA);       // tiles / placeholders
+static const _track = Color(0xFFF5F8FC);      // tab bar background
+static const _chip = Color(0xFFEAF2FA);       // small chips
 
   final GroupService _service = GroupService();
   final TextEditingController _nameController = TextEditingController();
@@ -147,22 +149,22 @@ class _CreateGroupViewState extends State<CreateGroupView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: palette.canvas,
       appBar: AppBar(
-        backgroundColor: colors.surface,
+        backgroundColor: palette.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: _textDark,
+        foregroundColor: palette.ink,
         centerTitle: true,
         title: Text(
           'New group',
           style: GoogleFonts.nunito(
             fontSize: 19,
             fontWeight: FontWeight.w800,
-            color: _textDark,
+            color: palette.ink,
           ),
         ),
       ),
@@ -200,12 +202,12 @@ class _CreateGroupViewState extends State<CreateGroupView> {
               Container(
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
-                  color: _ring,
+                  color: _navy,
                   shape: BoxShape.circle,
                   border: Border.all(color: _border, width: 1.5),
                   boxShadow: [
                     BoxShadow(
-                      color: _plum.withValues(alpha: 0.15),
+                      color: _blue.withValues(alpha: 0.15),
                       blurRadius: 22,
                       offset: const Offset(0, 8),
                     ),
@@ -213,11 +215,11 @@ class _CreateGroupViewState extends State<CreateGroupView> {
                 ),
                 child: CircleAvatar(
                   radius: 52,
-                  backgroundColor: _rose,
+                  backgroundColor: _lightBlue,
                   backgroundImage:
                       _photoBytes != null ? MemoryImage(_photoBytes!) : null,
                   child: _photoBytes == null
-                      ? const Icon(Icons.groups_rounded, size: 48, color: _plum)
+                      ? const Icon(Icons.groups_rounded, size: 48, color: _blue)
                       : null,
                 ),
               ),
@@ -227,9 +229,9 @@ class _CreateGroupViewState extends State<CreateGroupView> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: _plum,
+                    color: _blue,
                     shape: BoxShape.circle,
-                    border: Border.all(color: _ring, width: 3),
+                    border: Border.all(color: _navy, width: 3),
                   ),
                   child: const Icon(
                     Icons.camera_alt_rounded,
@@ -247,7 +249,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.nunito(
-            color: name.isEmpty ? _muted.withValues(alpha: 0.6) : _textDark,
+            color: name.isEmpty ? _muted.withValues(alpha: 0.6) : _ink,
             fontSize: 22,
             fontWeight: FontWeight.w800,
           ),
@@ -256,19 +258,19 @@ class _CreateGroupViewState extends State<CreateGroupView> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: _rose.withValues(alpha: 0.6),
+            color: _lightBlue.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.group_rounded, size: 16, color: _plum),
+              const Icon(Icons.group_rounded, size: 16, color: _navy),
               const SizedBox(width: 6),
               Text(
                 // +1 because you are in the group too
                 '${_members.length + 1} members',
                 style: GoogleFonts.nunito(
-                  color: _plum,
+                  color: _navy,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -288,7 +290,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
     border: Border.all(color: _border),
     boxShadow: [
       BoxShadow(
-        color: _plum.withValues(alpha: 0.08),
+        color: _blue.withValues(alpha: 0.08),
         blurRadius: 24,
         offset: const Offset(0, 8),
       ),
@@ -302,10 +304,10 @@ class _CreateGroupViewState extends State<CreateGroupView> {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: _rose.withValues(alpha: 0.7),
+            color: _lightBlue.withValues(alpha: 0.7),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: _plum, size: 20),
+          child: Icon(icon, color: _navy, size: 20),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -314,7 +316,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
             style: GoogleFonts.nunito(
               fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: _textDark,
+              color: _ink,
             ),
           ),
         ),
@@ -335,19 +337,19 @@ class _CreateGroupViewState extends State<CreateGroupView> {
           TextField(
             controller: _nameController,
             maxLength: 40,
-            cursorColor: _plum,
+            cursorColor: _blue,
             textCapitalization: TextCapitalization.words,
             style: GoogleFonts.nunito(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: _textDark,
+              color: _ink,
             ),
             decoration: InputDecoration(
               hintText: 'e.g. Weekend plans',
               hintStyle: GoogleFonts.nunito(color: _muted.withValues(alpha: 0.7)),
               counterStyle: const TextStyle(color: _muted),
               filled: true,
-              fillColor: _field,
+              fillColor: _soft,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 14,
@@ -358,7 +360,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(color: _plum, width: 1.5),
+                borderSide: const BorderSide(color: _blue, width: 1.5),
               ),
             ),
           ),
@@ -380,13 +382,13 @@ class _CreateGroupViewState extends State<CreateGroupView> {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: _rose.withValues(alpha: 0.7),
+                color: _lightBlue.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 '${_members.length}',
                 style: const TextStyle(
-                  color: _plum,
+                  color: _navy,
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                 ),
@@ -397,7 +399,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
 
           // add members button
           Material(
-            color: _field,
+            color: _muted,
             borderRadius: BorderRadius.circular(18),
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
@@ -410,7 +412,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
                       width: 42,
                       height: 42,
                       decoration: const BoxDecoration(
-                        color: _plum,
+                        color: _blue,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -426,11 +428,11 @@ class _CreateGroupViewState extends State<CreateGroupView> {
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
-                          color: _plum,
+                          color: _navy,
                         ),
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: _plum),
+                    const Icon(Icons.chevron_right_rounded, color: _blue),
                   ],
                 ),
               ),
@@ -455,7 +457,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
                   trailing: IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: 'Remove',
-                    icon: const Icon(Icons.close_rounded, color: _danger),
+                    icon: const Icon(Icons.close_rounded, color: _muted),
                     onPressed: () => _removeMember(id),
                   ),
                 ),
@@ -477,7 +479,7 @@ class _CreateGroupViewState extends State<CreateGroupView> {
         color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: _plum.withValues(alpha: 0.08),
+            color: _navy.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -491,12 +493,12 @@ class _CreateGroupViewState extends State<CreateGroupView> {
           child: ElevatedButton(
             onPressed: enabled ? _create : null,
             style: ElevatedButton.styleFrom(
-              backgroundColor: _plum,
-              disabledBackgroundColor: _disabled,
+              backgroundColor: _navy,
+              disabledBackgroundColor: _navy,
               foregroundColor: Colors.white,
               disabledForegroundColor: Colors.white,
               elevation: enabled ? 4 : 0,
-              shadowColor: _plum.withValues(alpha: 0.4),
+              shadowColor: _navy,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28),
               ),

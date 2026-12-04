@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'chat_palette.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../models/message_model.dart';
 
@@ -122,7 +123,8 @@ class _ChatAudioBubbleState extends State<ChatAudioBubble> {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = widget.isMe ? Colors.white : const Color(0xFF2563EB);
+    final palette = ChatPalette.of(context);
+    final primaryColor = widget.isMe ? Colors.white : palette.plum;
     final secondaryColor = widget.isMe ? Colors.white70 : Colors.black54;
 
     final remainingDuration = _duration - _position;
@@ -137,7 +139,7 @@ class _ChatAudioBubbleState extends State<ChatAudioBubble> {
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: widget.isMe ? const Color(0xFF2563EB) : Colors.white,
+          color: widget.isMe ? palette.plum : palette.surface,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),

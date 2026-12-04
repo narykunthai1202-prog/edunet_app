@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../services/group_service.dart';
 import '../widgets/group_avatar.dart';
+import '../widgets/chat_palette.dart';
 import '../widgets/shared_media_tabs.dart';
 import 'member_picker_view.dart';
 
@@ -28,15 +29,16 @@ class GroupInfoView extends StatefulWidget {
 
 class _GroupInfoViewState extends State<GroupInfoView> {
   // 🎨 Screen colors (edit here to restyle the whole screen)
-  static const _plum = Color(0xFF6B4A5B); // main accent
-  static const _rose = Color(0xFFE0BCC4); // dusty rose
-  static const _card = Color(0xFFEEE8E7); // card / dialog surface
-  static const _border = Color(0xFFDDD2CF); // card border
-  static const _field = Color(0xFFE5DFDC); // inputs, cancel buttons, rows
-  static const _ring = Color(0xFFF3EDEB); // avatar ring
-  static const _textDark = Color(0xFF3A2A32); // dark plum-brown text
-  static const _muted = Color(0xFF7A6670); // muted text
-  static const _danger = Color(0xFFC2674B); // leave / remove (terracotta)
+  static const _navy = Color(0xFF153D70);       // main accent
+static const _blue = Color(0xFF4779AE);       // gradient end
+static const _lightBlue = Color(0xFFEAF2FA);  // selected tab / count badge
+static const _card = Color(0xFFFFFFFF);       // card surface
+static const _border = Color(0xFFDCE5EF);     // card border
+static const _ink = Color(0xFF263747);        // dark slate text
+static const _muted = Color(0xFF718096);      // muted text
+static const _soft = Color(0xFFEAF2FA);       // tiles / placeholders
+static const _track = Color(0xFFF5F8FC);      // tab bar background
+static const _chip = Color(0xFFEAF2FA);       // small chips
 
   final GroupService _service = GroupService();
   bool _busy = false;
@@ -152,7 +154,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
   }
 
   ButtonStyle get _cancelStyle => TextButton.styleFrom(
-    backgroundColor: _field,
+    backgroundColor: _soft,
     padding: const EdgeInsets.symmetric(vertical: 14),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
   );
@@ -178,12 +180,12 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: _rose.withValues(alpha: 0.7),
+                      color: _soft.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.edit_rounded,
-                      color: _plum,
+                      color: _navy,
                       size: 20,
                     ),
                   ),
@@ -193,7 +195,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                     style: GoogleFonts.nunito(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: _textDark,
+                      color: _ink,
                     ),
                   ),
                 ],
@@ -203,14 +205,14 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                 controller: controller,
                 autofocus: true,
                 maxLength: 40,
-                cursorColor: _plum,
+                cursorColor: _navy,
                 style: GoogleFonts.nunito(
                   fontWeight: FontWeight.w700,
-                  color: _textDark,
+                  color: _ink,
                 ),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: _field,
+                  fillColor: _soft,
                   counterStyle: const TextStyle(color: _muted),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
@@ -218,7 +220,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: _plum, width: 1.5),
+                    borderSide: const BorderSide(color: _navy, width: 1.5),
                   ),
                 ),
               ),
@@ -232,7 +234,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
-                          color: _textDark,
+                          color: _ink,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -242,7 +244,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   Expanded(
                     child: TextButton(
                       style: TextButton.styleFrom(
-                        backgroundColor: _plum,
+                        backgroundColor: _navy,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -326,10 +328,10 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: _danger.withValues(alpha: 0.15),
+                  color: _muted.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.logout_rounded, color: _danger, size: 30),
+                child: const Icon(Icons.logout_rounded, color: _muted, size: 30),
               ),
               const SizedBox(height: 18),
               Text(
@@ -338,7 +340,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                 style: GoogleFonts.nunito(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
-                  color: _textDark,
+                  color: _ink,
                 ),
               ),
               const SizedBox(height: 10),
@@ -361,7 +363,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                       child: const Text(
                         'Cancel',
                         style: TextStyle(
-                          color: _textDark,
+                          color: _ink,
                           fontWeight: FontWeight.w600,
                           fontSize: 15,
                         ),
@@ -372,7 +374,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   Expanded(
                     child: TextButton(
                       style: TextButton.styleFrom(
-                        backgroundColor: _danger,
+                        backgroundColor: _navy,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -409,30 +411,30 @@ class _GroupInfoViewState extends State<GroupInfoView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: colors.surface,
+      backgroundColor: palette.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: _textDark,
+        foregroundColor: palette.ink,
         centerTitle: true,
         // Solid background fades in once content scrolls under the bar,
         // so the title no longer overlaps the cards.
         flexibleSpace: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          color: _scrolled ? colors.surface : Colors.transparent,
+          color: _scrolled ? palette.canvas : Colors.transparent,
         ),
         title: Text(
           'Group info',
           style: GoogleFonts.nunito(
             fontSize: 19,
             fontWeight: FontWeight.w800,
-            color: _textDark,
+            color: palette.ink,
           ),
         ),
       ),
@@ -442,7 +444,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
           final data = snap.data?.data();
           if (data == null) {
             return const Center(
-              child: CircularProgressIndicator(color: _plum),
+              child: CircularProgressIndicator(color: _navy),
             );
           }
 
@@ -498,7 +500,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
       padding: EdgeInsets.fromLTRB(20, top + 6, 20, 26),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFF2E2E6), _rose, Color(0xFFD3A9B4)],
+          colors: [Color(0xFFF2E2E6), _navy, Color(0xFFD3A9B4)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -512,11 +514,11 @@ class _GroupInfoViewState extends State<GroupInfoView> {
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: _ring,
+                  color: _track,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: _plum.withValues(alpha: 0.18),
+                      color: _navy.withValues(alpha: 0.18),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                     ),
@@ -542,9 +544,9 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: _plum,
+                      color: _navy,
                       shape: BoxShape.circle,
-                      border: Border.all(color: _ring, width: 3),
+                      border: Border.all(color: _track, width: 3),
                     ),
                     child: const Icon(
                       Icons.camera_alt_rounded,
@@ -568,7 +570,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.nunito(
-                    color: _textDark,
+                    color: _ink,
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                   ),
@@ -577,7 +579,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
               const SizedBox(width: 4),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.edit_rounded, size: 19, color: _plum),
+                icon: const Icon(Icons.edit_rounded, size: 19, color: _navy),
                 onPressed: () => _editName(name),
               ),
             ],
@@ -594,12 +596,12 @@ class _GroupInfoViewState extends State<GroupInfoView> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.group_rounded, size: 16, color: _plum),
+                const Icon(Icons.group_rounded, size: 16, color: _navy),
                 const SizedBox(width: 6),
                 Text(
                   '${participants.length} members',
                   style: GoogleFonts.nunito(
-                    color: _textDark,
+                    color: _ink,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -643,17 +645,17 @@ class _GroupInfoViewState extends State<GroupInfoView> {
               color: Colors.white.withValues(alpha: 0.65),
               shape: BoxShape.circle,
               border: Border.all(
-                color: _plum.withValues(alpha: 0.18),
+                color: _navy.withValues(alpha: 0.18),
                 width: 1,
               ),
             ),
-            child: Icon(icon, color: _plum, size: 24),
+            child: Icon(icon, color: _navy, size: 24),
           ),
           const SizedBox(height: 8),
           Text(
             label,
             style: GoogleFonts.nunito(
-              color: _textDark,
+              color: _navy,
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
@@ -671,7 +673,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
     border: Border.all(color: _border),
     boxShadow: [
       BoxShadow(
-        color: _plum.withValues(alpha: 0.08),
+        color: _ink.withValues(alpha: 0.08),
         blurRadius: 24,
         offset: const Offset(0, 8),
       ),
@@ -709,10 +711,10 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: _rose.withValues(alpha: 0.7),
+                  color: _soft.withValues(alpha: 0.7),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.group_rounded, color: _plum, size: 20),
+                child: const Icon(Icons.group_rounded, color: _navy, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -721,7 +723,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   style: GoogleFonts.nunito(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
-                    color: _textDark,
+                    color: _ink,
                   ),
                 ),
               ),
@@ -731,13 +733,13 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: _rose.withValues(alpha: 0.7),
+                  color: _soft.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '${participants.length}',
                   style: const TextStyle(
-                    color: _plum,
+                    color: _navy,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
                   ),
@@ -749,7 +751,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
 
           // add members button
           Material(
-            color: _field,
+            color: _muted.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(18),
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
@@ -762,7 +764,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                       width: 42,
                       height: 42,
                       decoration: const BoxDecoration(
-                        color: _plum,
+                        color: _navy,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -778,11 +780,11 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
-                          color: _plum,
+                          color: _navy,
                         ),
                       ),
                     ),
-                    const Icon(Icons.chevron_right_rounded, color: _plum),
+                    const Icon(Icons.chevron_right_rounded, color: _navy),
                   ],
                 ),
               ),
@@ -825,7 +827,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                   style: GoogleFonts.nunito(
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
-                    color: _textDark,
+                    color: _ink,
                   ),
                 ),
                 if (isMe)
@@ -839,7 +841,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
                     style: GoogleFonts.nunito(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: _danger,
+                      color: _navy.withValues(alpha: 0.7),
                     ),
                   ),
               ],
@@ -849,13 +851,13 @@ class _GroupInfoViewState extends State<GroupInfoView> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: _rose.withValues(alpha: 0.7),
+                color: _soft.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 'Admin',
                 style: GoogleFonts.nunito(
-                  color: _plum,
+                  color: _navy,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
                 ),
@@ -880,7 +882,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
               tooltip: 'Remove from group',
               icon: const Icon(
                 Icons.remove_circle_outline_rounded,
-                color: _danger,
+                color: _lightBlue,
               ),
               onPressed: () => _service.removeMember(
                 widget.groupId,
@@ -897,7 +899,7 @@ class _GroupInfoViewState extends State<GroupInfoView> {
 
   Widget _leaveButton() {
     return Material(
-      color: _danger.withValues(alpha: 0.10),
+      color: _lightBlue.withValues(alpha: 0.10),
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -906,17 +908,17 @@ class _GroupInfoViewState extends State<GroupInfoView> {
           padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: _danger.withValues(alpha: 0.3)),
+            border: Border.all(color: _lightBlue.withValues(alpha: 0.3)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.logout_rounded, color: _danger, size: 20),
+              const Icon(Icons.logout_rounded, color: _lightBlue, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Leave group',
                 style: GoogleFonts.nunito(
-                  color: _danger,
+                  color: _lightBlue,
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),

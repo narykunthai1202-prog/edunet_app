@@ -172,7 +172,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
 
   @override
   Widget build(BuildContext context) {
-    const blue = Color(0xFF2563EB);
+    const blue = Color(0xFF6B4A5B);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

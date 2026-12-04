@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:edunest_app/features/chat/models/message_model.dart';
@@ -7,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../services/chat_block_ext.dart';
 import '../services/chat_service.dart';
+import '../widgets/chat_palette.dart';
 import '../widgets/shared_media_tabs.dart';
 
 class ChatProfileView extends StatefulWidget {
@@ -30,26 +32,31 @@ class ChatProfileView extends StatefulWidget {
 }
 
 class _ChatProfileViewState extends State<ChatProfileView> {
-  // 🎨 Profile colors (edit here to restyle the whole screen)
-  static const _plum = Color(0xFF6B4A5B); // main accent
-  static const _plumLight = Color(0xFFA58A92); // gradient end
-  static const _rose = Color(0xFFE0BCC4); // dusty rose badges
-  static const _card = Color(0xFFEEE8E7); // dialog / card surface
-  static const _field = Color(0xFFE5DFDC); // inputs, cancel buttons
-  static const _textDark = Color(0xFF3A2A32); // dark plum-brown text
-  static const _muted = Color(0xFF7A6670); // muted text
-  static const _danger = Color(0xFFC2674B); // terracotta (block / purge)
-  static const _warn = Color(0xFFD08A4E); // dusty orange (report)
+  // EduNest colors
+  static const _navy = Color(0xFF153D70);
+  static const _blue = Color(0xFF4779AE);
+  static const _lightBlue = Color(0xFFEAF2FA);
+  static const _card = Color(0xFFFFFFFF);
+  static const _field = Color(0xFFEAF2FA);
+  static const _textDark = Color(0xFF263747);
+  static const _muted = Color(0xFF718096);
+
+  // Action colors
+  static const _danger = Color(0xFFD9534F);
+  static const _warn = Color(0xFFD08A4E);
 
   final ChatService _chatService = ChatService();
+
   bool isMuted = false;
   late String activeChatRoomId;
   late final Stream<List<MessageModel>> _messagesStream;
 
   String? _nickname;
   StreamSubscription<String?>? _nickSub;
+
   bool get _hasNickname => _nickname != null && _nickname!.isNotEmpty;
-  String get _displayName => _hasNickname ? _nickname! : widget.receiverName;
+  String get _displayName =>
+      _hasNickname ? _nickname! : widget.receiverName;
 
   @override
   void initState() {
@@ -57,9 +64,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
 
     activeChatRoomId = widget.chatId.isNotEmpty
         ? widget.chatId
-        : _chatService.getChatRoomId(widget.currentUserId, widget.receiverId);
+        : _chatService.getChatRoomId(
+            widget.currentUserId,
+            widget.receiverId,
+          );
 
-    // Messages of this chat for the Media / Files / Links card
     _messagesStream = FirebaseFirestore.instance
         .collection('chats')
         .doc(activeChatRoomId)
@@ -68,7 +77,6 @@ class _ChatProfileViewState extends State<ChatProfileView> {
         .map(
           (snap) => snap.docs
               .map((d) => MessageModel.fromMap(d.data(), d.id))
-              // don't count media the user deleted
               .where((m) => !m.isHiddenFor(widget.currentUserId))
               .toList(),
         );
@@ -76,7 +84,9 @@ class _ChatProfileViewState extends State<ChatProfileView> {
     _nickSub = _chatService
         .watchNickname(widget.currentUserId, activeChatRoomId)
         .listen((nick) {
-          if (mounted) setState(() => _nickname = nick);
+          if (mounted) {
+            setState(() => _nickname = nick);
+          }
         });
 
     _loadMuteStatus();
@@ -87,6 +97,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       currentUserId: widget.currentUserId,
       chatId: activeChatRoomId,
     );
+
     if (mounted) {
       setState(() {
         isMuted = muted;
@@ -115,12 +126,15 @@ class _ChatProfileViewState extends State<ChatProfileView> {
         );
       }
     } catch (e) {
-      setState(() {
-        isMuted = !value;
-      });
       if (mounted) {
+        setState(() {
+          isMuted = !value;
+        });
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update mute status: $e')),
+          SnackBar(
+            content: Text('Failed to update mute status: $e'),
+          ),
         );
       }
     }
@@ -132,7 +146,8 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       realName: widget.receiverName,
       currentNickname: _nickname,
     );
-    if (result == null) return; // cancelled
+
+    if (result == null) return;
 
     try {
       await _chatService.setNickname(
@@ -140,6 +155,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
         activeChatRoomId,
         result,
       );
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -152,19 +168,21 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to save nickname: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save nickname: $e')),
+        );
       }
     }
   }
 
-  // Shared look for the Cancel button in all dialogs
   ButtonStyle get _cancelStyle => TextButton.styleFrom(
-    backgroundColor: _field,
-    padding: const EdgeInsets.symmetric(vertical: 14),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-  );
+        backgroundColor: _field,
+        foregroundColor: _textDark,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      );
 
   Future<void> _handleBlockUser() async {
     final confirm = await showDialog<bool>(
@@ -173,7 +191,9 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       builder: (context) => Dialog(
         backgroundColor: _card,
         insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
           child: Column(
@@ -186,7 +206,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                   color: _danger.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.block, color: _danger, size: 32),
+                child: const Icon(
+                  Icons.block,
+                  color: _danger,
+                  size: 32,
+                ),
               ),
               const SizedBox(height: 18),
               Text(
@@ -202,7 +226,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
               const Text(
                 "They won't be able to message or call you, and you won't be able to message or call them unless you unblock.",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: _muted, height: 1.4),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: _muted,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 24),
               Row(
@@ -226,6 +254,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                     child: TextButton(
                       style: TextButton.styleFrom(
                         backgroundColor: _danger,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -253,7 +282,10 @@ class _ChatProfileViewState extends State<ChatProfileView> {
     if (confirm != true) return;
 
     try {
-           await _chatService.blockUserBothWays(widget.currentUserId, widget.receiverId);
+      await _chatService.blockUserBothWays(
+        widget.currentUserId,
+        widget.receiverId,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -266,8 +298,9 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error blocking user: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error blocking user: $e')),
+        );
       }
     }
   }
@@ -280,6 +313,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       'Fake account or scam',
       'Other',
     ];
+
     String? selected;
     final detailsController = TextEditingController();
 
@@ -308,7 +342,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                         color: _warn.withValues(alpha: 0.18),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.flag, color: _warn, size: 32),
+                      child: const Icon(
+                        Icons.flag,
+                        color: _warn,
+                        size: 32,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -327,7 +365,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                     (r) => RadioListTile<String>(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      activeColor: _plum,
+                      activeColor: _navy,
                       title: Text(
                         r,
                         style: const TextStyle(color: _textDark),
@@ -341,7 +379,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                   TextField(
                     controller: detailsController,
                     maxLines: 3,
-                    cursorColor: _plum,
+                    cursorColor: _navy,
                     decoration: InputDecoration(
                       hintText: 'Add details (optional)',
                       hintStyle: const TextStyle(color: _muted),
@@ -350,6 +388,13 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(
+                          color: _navy,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),
@@ -376,6 +421,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                             backgroundColor: selected == null
                                 ? Colors.grey.shade300
                                 : _warn,
+                            foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
@@ -403,7 +449,10 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       ),
     );
 
-    if (submit != true || selected == null) return;
+    if (submit != true || selected == null) {
+      detailsController.dispose();
+      return;
+    }
 
     try {
       await _chatService.reportUser(
@@ -412,6 +461,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
         reason: selected!,
         details: detailsController.text.trim(),
       );
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -422,36 +472,38 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Could not send report: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not send report: $e')),
+        );
       }
+    } finally {
+      detailsController.dispose();
     }
   }
 
   Future<void> _handlePurgeMessages() async {
-    // small "what will be deleted" pill used inside the dialog
     Widget pill(IconData icon, String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: _field,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: _muted),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: _textDark,
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: _field,
+            borderRadius: BorderRadius.circular(20),
           ),
-        ],
-      ),
-    );
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: _muted),
+              const SizedBox(width: 6),
+              Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: _textDark,
+                ),
+              ),
+            ],
+          ),
+        );
 
     final confirm = await showDialog<bool>(
       context: context,
@@ -459,7 +511,9 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       builder: (context) => Dialog(
         backgroundColor: _card,
         insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
           child: Column(
@@ -492,7 +546,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
               const Text(
                 'Everything in this conversation will be deleted for good:',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: _muted, height: 1.4),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: _muted,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 14),
               Wrap(
@@ -516,7 +574,9 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                 decoration: BoxDecoration(
                   color: _danger.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _danger.withValues(alpha: 0.25)),
+                  border: Border.all(
+                    color: _danger.withValues(alpha: 0.25),
+                  ),
                 ),
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -560,6 +620,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                     child: TextButton(
                       style: TextButton.styleFrom(
                         backgroundColor: _danger,
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -594,14 +655,16 @@ class _ChatProfileViewState extends State<ChatProfileView> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('All messages purged successfully.')),
+          const SnackBar(
+            content: Text('All messages purged successfully.'),
+          ),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error purging messages: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error purging messages: $e')),
+        );
       }
     }
   }
@@ -612,34 +675,33 @@ class _ChatProfileViewState extends State<ChatProfileView> {
     super.dispose();
   }
 
-  // ------------------------------------------------------------------ build
-
+  // Build
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: colors.surface,
+      backgroundColor: palette.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: _textDark,
+            color: palette.ink,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'PROFILE',
           style: TextStyle(
-            color: _textDark,
+            color: palette.ink,
             fontSize: 13,
             fontWeight: FontWeight.w900,
-            letterSpacing: 2.0,
+            letterSpacing: 2,
           ),
         ),
         centerTitle: true,
@@ -669,11 +731,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
     );
   }
 
-  // ----------------------------------------------------------------- header
-
+  // Header
   Widget _header() {
     final top = MediaQuery.of(context).padding.top + kToolbarHeight;
     final photoUrl = widget.receiverPhotoUrl?.trim();
+
     final profileImage = photoUrl == null || photoUrl.isEmpty
         ? null
         : NetworkImage(photoUrl);
@@ -683,19 +745,24 @@ class _ChatProfileViewState extends State<ChatProfileView> {
       padding: EdgeInsets.fromLTRB(20, top + 6, 20, 26),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFF2E2E6), _rose, Color(0xFFD3A9B4)],
+          colors: [
+            Color(0xFFEAF2FA),
+            Color(0xFFD5E5F5),
+            Color(0xFFB8D1EA),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(36),
+        ),
       ),
       child: Column(
         children: [
-          // avatar with soft cream ring
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3EDEB),
+              color: Colors.white,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -707,7 +774,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
             ),
             child: CircleAvatar(
               radius: 52,
-              backgroundColor: _rose,
+              backgroundColor: _lightBlue,
               backgroundImage: profileImage,
               child: profileImage != null
                   ? null
@@ -717,15 +784,13 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                           : 'U',
                       style: const TextStyle(
                         fontSize: 42,
-                        color: _plum,
+                        color: _navy,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
             ),
           ),
           const SizedBox(height: 14),
-
-          // name
           Text(
             _displayName,
             maxLines: 1,
@@ -742,22 +807,29 @@ class _ChatProfileViewState extends State<ChatProfileView> {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 widget.receiverName,
-                style: const TextStyle(color: _muted, fontSize: 13),
+                style: const TextStyle(
+                  color: _muted,
+                  fontSize: 13,
+                ),
               ),
             ),
           const SizedBox(height: 10),
-
-          // active chip
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 6,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.6),
+              color: Colors.white.withValues(alpha: 0.75),
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircleAvatar(radius: 4, backgroundColor: Color(0xFF4ADE80)),
+                CircleAvatar(
+                  radius: 4,
+                  backgroundColor: Color(0xFF4ADE80),
+                ),
                 SizedBox(width: 7),
                 Text(
                   'Active now',
@@ -771,8 +843,6 @@ class _ChatProfileViewState extends State<ChatProfileView> {
             ),
           ),
           const SizedBox(height: 22),
-
-          // quick actions
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
@@ -789,7 +859,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                 () => _handleMuteToggle(!isMuted),
                 active: isMuted,
               ),
-              _action(Icons.flag_rounded, 'Report', _handleReportUser),
+              _action(
+                Icons.flag_rounded,
+                'Report',
+                _handleReportUser,
+              ),
             ],
           ),
         ],
@@ -813,15 +887,19 @@ class _ChatProfileViewState extends State<ChatProfileView> {
             height: 54,
             decoration: BoxDecoration(
               color: active
-                  ? _plum
-                  : Colors.white.withValues(alpha: 0.65),
+                  ? _navy
+                  : Colors.white.withValues(alpha: 0.85),
               shape: BoxShape.circle,
               border: Border.all(
-                color: _plum.withValues(alpha: 0.18),
+                color: _navy.withValues(alpha: 0.18),
                 width: 1,
               ),
             ),
-            child: Icon(icon, color: active ? Colors.white : _plum, size: 24),
+            child: Icon(
+              icon,
+              color: active ? Colors.white : _navy,
+              size: 24,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -837,20 +915,19 @@ class _ChatProfileViewState extends State<ChatProfileView> {
     );
   }
 
-  // ------------------------------------------------------ privacy and safety
-
+  // Privacy and safety
   Widget _safetyCard() {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.all(color: palette.border),
         boxShadow: [
           BoxShadow(
-            color: _plum.withValues(alpha: 0.08),
+            color: _navy.withValues(alpha: 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -866,7 +943,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                 height: 36,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [_plumLight, _plum],
+                    colors: [_blue, _navy],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -884,7 +961,7 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: colors.onSurface,
+                  color: palette.ink,
                 ),
               ),
             ],
@@ -935,7 +1012,11 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                     color: color.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(icon, color: color, size: 22),
+                  child: Icon(
+                    icon,
+                    color: color,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -953,7 +1034,10 @@ class _ChatProfileViewState extends State<ChatProfileView> {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: const TextStyle(fontSize: 12, color: _muted),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: _muted,
+                        ),
                       ),
                     ],
                   ),

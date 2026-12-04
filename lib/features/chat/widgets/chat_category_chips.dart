@@ -11,7 +11,7 @@ class ChatCategoryChips extends StatelessWidget {
         children: [
           Chip(
             label: const Text('All'),
-            backgroundColor: const Color(0xFF2563EB), // Electric Blue
+            backgroundColor: const Color(0xFF6B4A5B),
             labelStyle: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,

@@ -3,15 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/message_model.dart';
 
-/// "Media / Files / Links" card for ANY chat (group or 1-to-1).
-///
-/// You give it a stream of messages; it filters them itself:
-///   Media  -> messages with type 'image' or 'video'
-///   Files  -> messages with type 'file'
-///   Links  -> http(s):// and www. links found inside normal text messages
-///
-/// IMPORTANT: create the stream ONCE (in initState) and pass the same
-/// instance every time, otherwise the card reloads on every rebuild.
 class SharedMediaTabs extends StatefulWidget {
   const SharedMediaTabs({
     super.key,
@@ -30,16 +21,16 @@ class SharedMediaTabs extends StatefulWidget {
 
 class _SharedMediaTabsState extends State<SharedMediaTabs> {
   // 🎨 Card colors (edit here to restyle the whole card)
-  static const _plum = Color(0xFF6B4A5B); // main accent
-  static const _plumLight = Color(0xFFA58A92); // gradient end
-  static const _rose = Color(0xFFE0BCC4); // selected tab / count badge
-  static const _card = Color(0xFFEEE8E7); // card surface
-  static const _border = Color(0xFFDDD2CF); // card border
-  static const _ink = Color(0xFF3A2A32); // dark plum-brown text
-  static const _muted = Color(0xFF7A6670); // muted text
-  static const _soft = Color(0xFFE5DFDC); // tiles / placeholders
-  static const _track = Color(0xFFF6F2F1); // tab bar background
-  static const _chip = Color(0xFFF3EDEB); // small round buttons
+// EduNest color palette
+static const _navy = Color(0xFF153D70);       // main accent  // gradient end
+static const _lightBlue = Color(0xFFEAF2FA);  // selected tab / count badge
+static const _card = Color(0xFFFFFFFF);       // card surface
+static const _border = Color(0xFFDCE5EF);     // card border
+static const _ink = Color(0xFF263747);        // dark slate text
+static const _muted = Color(0xFF718096);      // muted text
+static const _soft = Color(0xFFEAF2FA);       // tiles / placeholders
+static const _track = Color(0xFFF5F8FC);      // tab bar background
+static const _chip = Color(0xFFEAF2FA);       // small chipsround buttons
 
   static final RegExp _urlRegex =
       RegExp(r'((https?:\/\/)|(www\.))[^\s]+', caseSensitive: false);
@@ -72,7 +63,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
             border: Border.all(color: _border),
             boxShadow: [
               BoxShadow(
-                color: _plum.withValues(alpha: 0.08),
+                color: _soft.withValues(alpha: 0.08),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -92,7 +83,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
                     ? const Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: _plum,
+                          color: _navy,
                         ),
                       )
                     : AnimatedSwitcher(
@@ -124,7 +115,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
           height: 36,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [_plumLight, _plum],
+              colors: [_soft, _navy],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -144,13 +135,13 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: _rose.withValues(alpha: 0.7),
+            color: _soft.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             '$total',
             style: const TextStyle(
-                color: _plum, fontWeight: FontWeight.w800, fontSize: 12),
+                color: _navy, fontWeight: FontWeight.w800, fontSize: 12),
           ),
         ),
       ],
@@ -189,13 +180,13 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? _rose : Colors.transparent,
+            color: selected ? _lightBlue : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: selected ? _plum : _muted),
+              Icon(icon, size: 16, color: selected ? _navy : _muted),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -204,7 +195,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: selected ? _plum : _muted,
+                    color: selected ? _navy : _muted,
                   ),
                 ),
               ),
@@ -216,7 +207,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: selected
-                        ? _plum.withValues(alpha: 0.7)
+                        ? _navy.withValues(alpha: 0.7)
                         : _muted.withValues(alpha: 0.7),
                   ),
                 ),
@@ -239,10 +230,10 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: _rose.withValues(alpha: 0.45),
+              color: _soft.withValues(alpha: 0.45),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 32, color: _plum.withValues(alpha: 0.7)),
+            child: Icon(icon, size: 32, color: _navy.withValues(alpha: 0.7)),
           ),
           const SizedBox(height: 14),
           Text(title,
@@ -433,7 +424,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
       case 'doc':
       case 'docx':
       case 'txt':
-        return (Icons.description_rounded, _plum);
+        return (Icons.description_rounded, _navy);
       case 'xls':
       case 'xlsx':
       case 'csv':
@@ -535,7 +526,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.download_rounded,
-                        size: 18, color: _plum),
+                        size: 18, color: _navy),
                   ),
                 ],
               ),
@@ -649,7 +640,7 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
                           l.url,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11.5, color: _plum),
+                          style: const TextStyle(fontSize: 11.5, color: _navy),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -669,8 +660,8 @@ class _SharedMediaTabsState extends State<SharedMediaTabs> {
                       color: _chip,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.open_in_new_rounded,
-                        size: 17, color: _plum),
+                    child: const Icon(Icons.open_in_new_rounded,  
+                        size: 17, color: _navy),
                   ),
                 ],
               ),

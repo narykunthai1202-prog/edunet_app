@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import 'chat_palette.dart';
+
 /// "Forward to..." bottom sheet.
 /// Shows ONLY the people you already have a 1-to-1 chat with
 /// (the same people that appear in your chat list), newest chat first.
@@ -28,13 +30,6 @@ class _Contact {
 }
 
 class _ForwardContactSheetState extends State<ForwardContactSheet> {
-  // 🎨 Sheet colors (change these to restyle the whole sheet)
-  static const _bg = Color(0xFFD9C3CB); // light dusty rose background
-  static const _card = Color(0xFFEFE3E6); // softer cards / search bar
-  static const _accent = Color(0xFF6B4A5B); // plum: ring, icons, send button
-  static const _textMain = Color(0xFF3A2A32); // dark plum text
-  static const _textMuted = Color(0xFF7A6670); // muted text
-
   final TextEditingController _search = TextEditingController();
   late final Future<List<_Contact>> _future;
   String _query = '';
@@ -126,14 +121,15 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = ChatPalette.of(context);
     final height = MediaQuery.of(context).size.height * 0.72;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
         height: height,
-        decoration: const BoxDecoration(
-          color: _bg,
+        decoration: BoxDecoration(
+          color: palette.canvas,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         ),
         child: Column(
@@ -144,7 +140,7 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
               width: 44,
               height: 5,
               decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.35),
+                color: palette.rose.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -158,13 +154,13 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: _accent.withValues(alpha: 0.15),
+                      color: palette.rose.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.forward_rounded, color: _accent),
+                    child: Icon(Icons.forward_rounded, color: palette.rose),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -173,12 +169,12 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: _textMain,
+                            color: palette.ink,
                           ),
                         ),
                         Text(
                           'Choose a chat to send this message',
-                          style: TextStyle(fontSize: 12, color: _textMuted),
+                          style: TextStyle(fontSize: 12, color: palette.muted),
                         ),
                       ],
                     ),
@@ -189,13 +185,13 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                     child: Container(
                       width: 38,
                       height: 38,
-                      decoration: const BoxDecoration(
-                        color: _card,
+                      decoration: BoxDecoration(
+                        color: palette.surface,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close_rounded,
-                        color: _textMain,
+                        color: palette.ink,
                         size: 20,
                       ),
                     ),
@@ -209,14 +205,14 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
               child: TextField(
                 controller: _search,
-                style: const TextStyle(color: _textMain),
-                cursorColor: _accent,
+                style: TextStyle(color: palette.ink),
+                cursorColor: palette.rose,
                 decoration: InputDecoration(
                   hintText: 'Search chats...',
-                  hintStyle: const TextStyle(color: _textMuted),
-                  prefixIcon: const Icon(Icons.search_rounded, color: _accent),
+                  hintStyle: TextStyle(color: palette.muted),
+                  prefixIcon: Icon(Icons.search_rounded, color: palette.rose),
                   filled: true,
-                  fillColor: _card,
+                  fillColor: palette.surface,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -233,10 +229,7 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                 builder: (context, snap) {
                   if (snap.connectionState == ConnectionState.waiting) {
                     return const Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: _accent,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     );
                   }
                   if (snap.hasError) {
@@ -246,7 +239,7 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                         child: Text(
                           'Could not load your chats.\n${snap.error}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: _textMuted),
+                          style: TextStyle(color: palette.muted),
                         ),
                       ),
                     );
@@ -267,7 +260,7 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                         all.isEmpty
                             ? 'No chats yet'
                             : 'No chats match your search',
-                        style: const TextStyle(color: _textMuted),
+                        style: TextStyle(color: palette.muted),
                       ),
                     );
                   }
@@ -284,7 +277,7 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                           c.photoUrl != null && c.photoUrl!.isNotEmpty;
 
                       return Material(
-                        color: _card,
+                        color: palette.surface,
                         borderRadius: BorderRadius.circular(20),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(20),
@@ -302,14 +295,14 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: _accent,
+                                      color: palette.rose,
                                       width: 1.6,
                                     ),
                                   ),
                                   child: CircleAvatar(
                                     radius: 22,
                                     backgroundColor:
-                                        _accent.withValues(alpha: 0.15),
+                                        palette.rose.withValues(alpha: 0.15),
                                     backgroundImage: hasPhoto
                                         ? NetworkImage(c.photoUrl!)
                                         : null,
@@ -321,8 +314,8 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                                         ? null
                                         : Text(
                                             initial,
-                                            style: const TextStyle(
-                                              color: _accent,
+                                            style: TextStyle(
+                                              color: palette.rose,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 17,
                                             ),
@@ -339,10 +332,10 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                                         c.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 15,
-                                          color: _textMain,
+                                          color: palette.ink,
                                         ),
                                       ),
                                       if (c.lastMessage.isNotEmpty)
@@ -353,9 +346,9 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                                             c.lastMessage,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 12,
-                                              color: _textMuted,
+                                              color: palette.muted,
                                             ),
                                           ),
                                         ),
@@ -367,8 +360,8 @@ class _ForwardContactSheetState extends State<ForwardContactSheet> {
                                 Container(
                                   width: 40,
                                   height: 40,
-                                  decoration: const BoxDecoration(
-                                    color: _accent,
+                                  decoration: BoxDecoration(
+                                    color: palette.plum,
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(

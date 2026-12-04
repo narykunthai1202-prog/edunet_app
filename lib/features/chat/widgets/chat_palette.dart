@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 
 class ChatPalette {
   final Color canvas;
@@ -29,22 +28,26 @@ class ChatPalette {
   });
 
   factory ChatPalette.of(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
 
     if (isDark) {
       return const ChatPalette._(
-        canvas: AppColors.darkBackground,
-        surface: AppColors.darkCard,
-        rose: AppColors.darkPrimary,
-        mauve: AppColors.darkPrimaryLight,
-        plum: AppColors.darkPrimary,
-        ink: AppColors.darkTextPrimary,
-        muted: AppColors.darkTextSecondary,
-        border: AppColors.darkDivider,
-        unreadSurface: Color(0xFF1A3B63),
+        canvas: Color(0xFF172331),
+        surface: Color(0xFF263747),
+        rose: Color(0xFF8FB8E8),
+        mauve: Color(0xFF759BC5),
+        plum: Color(0xFF153D70),
+        ink: Color(0xFFF4F7FB),
+        muted: Color(0xFFB0BECC),
+        border: Color(0xFF405469),
+        unreadSurface: Color(0xFF30475E),
         onSelected: Colors.white,
         headerGradient: LinearGradient(
-          colors: [Color(0xFF0F243E), Color(0xFF163254)],
+          colors: [
+            Color(0xFF153D70),
+            Color(0xFF1E568F),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -52,18 +55,22 @@ class ChatPalette {
     }
 
     return const ChatPalette._(
-      canvas: AppColors.white,
-      surface: AppColors.lightBlue,
-      rose: AppColors.navyBlue,
-      mauve: Color(0xFF2A5994),
-      plum: AppColors.navyBlue,
-      ink: AppColors.darkSlate,
-      muted: AppColors.textSecondary,
-      border: AppColors.divider,
-      unreadSurface: Color(0xFFD6E4F0),
+      canvas: Color(0xFFF5F8FC),
+      surface: Color(0xFFFFFFFF),
+      rose: Color(0xFF153D70),
+      mauve: Color(0xFF4779AE),
+      plum: Color(0xFF153D70),
+      ink: Color(0xFF263747),
+      muted: Color(0xFF718096),
+      border: Color(0xFFDCE5EF),
+      unreadSurface: Color(0xFFEAF2FA),
       onSelected: Colors.white,
       headerGradient: LinearGradient(
-        colors: [Color(0xFF153D70), Color(0xFF1E5194)],
+        colors: [
+          Color(0xFF153D70),
+          Color(0xFF2B5F96),
+          Color(0xFF4779AE),
+        ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),

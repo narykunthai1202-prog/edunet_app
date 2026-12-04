@@ -1,6 +1,8 @@
 // lib/chat/views/group_chat_view.dart
 import 'dart:async';
 import 'package:edunest_app/features/chat/views/voice_bubble.dart';
+import 'package:edunest_app/features/chat/widgets/chat_palette.dart';
+import 'package:edunest_app/features/profile/presentation/pages/view_profile.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/foundation.dart';
@@ -43,8 +45,8 @@ class GroupChatView extends StatefulWidget {
 class _GroupChatViewState extends State<GroupChatView> {
   // 🎨 Screen colors (edit here to restyle the whole group chat)
   static const _plum = Color(0xFF6B4A5B); // send button, accents
-  static const _bubbleBlue = Color(0xFF2962FF); // sent message bubbles
-  static const _fileColor = _bubbleBlue; // sent FILE bubble (change this one line)
+  static const _bubblePink = Color(0xFF6B4A5B); // sent message bubbles
+  static const _fileColor = _bubblePink;
   static const _incomingBubble = Color(0xFFF3EFF0); // received message bubbles
   static const _textDark = Color(0xFF3A2A32); // dark plum-brown text
   static const _muted = Color(0xFF7A6670); // muted text
@@ -994,8 +996,8 @@ class _GroupChatViewState extends State<GroupChatView> {
             text: t,
             style: TextStyle(
               decoration: TextDecoration.underline,
-              decorationColor: isMine ? Colors.white : _bubbleBlue,
-              color: isMine ? Colors.white : _bubbleBlue,
+              decorationColor: isMine ? Colors.white : _bubblePink,
+              color: isMine ? Colors.white : _bubblePink,
             ),
             recognizer: _linkTaps.putIfAbsent(
               t,
@@ -1548,19 +1550,43 @@ class _GroupChatViewState extends State<GroupChatView> {
             future: _nameOf(uid),
             builder: (c, snap) {
               final name = snap.data ?? 'this user';
-              return _sheetTile(
-                Icons.block_rounded,
-                'Block $name',
-                "You won't see their messages in your groups",
-                () async {
-                  Navigator.pop(ctx);
-                  try {
-                    await _service.blockUser(widget.currentUserId, uid);
-                    _toast('Blocked $name');
-                  } catch (e) {
-                    _toast('Failed to block: $e');
-                  }
-                },
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _sheetTile(
+                    Icons.person_outline_rounded,
+                    'View profile',
+                    'See their public profile and posts',
+                    () {
+                      Navigator.pop(ctx);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ViewProfile(
+                            uid: uid,
+                            onDrawerOpened: null,
+                            onDrawerClosed: null,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  _sheetTile(
+                    Icons.block_rounded,
+                    'Block $name',
+                    "You won't see their messages in your groups",
+                    () async {
+                      Navigator.pop(ctx);
+                      try {
+                        await _service.blockUser(widget.currentUserId, uid);
+                        _toast('Blocked $name');
+                      } catch (e) {
+                        _toast('Failed to block: $e');
+                      }
+                    },
+                  ),
+                ],
               );
             },
           ),
@@ -1940,7 +1966,7 @@ class _GroupChatViewState extends State<GroupChatView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _service.watchGroup(widget.groupId),
@@ -1985,10 +2011,10 @@ class _GroupChatViewState extends State<GroupChatView> {
         }
 
         return Scaffold(
-          backgroundColor: colors.surface,
+          backgroundColor: palette.canvas,
           appBar: AppBar(
-            backgroundColor: colors.surface,
-            foregroundColor: _textDark,
+            backgroundColor: palette.canvas,
+              foregroundColor: palette.ink,
             elevation: 0,
             titleSpacing: 0,
             leading: _searching
@@ -2014,7 +2040,7 @@ class _GroupChatViewState extends State<GroupChatView> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.nunito(
-                                  color: _textDark,
+                                  color: palette.ink,
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.2,
@@ -2537,7 +2563,7 @@ class _GroupChatViewState extends State<GroupChatView> {
       body = Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         decoration: BoxDecoration(
-          color: isMine ? _bubbleBlue.withValues(alpha: 0.45) : _incomingBubble,
+          color: isMine ? _bubblePink.withValues(alpha: 0.45) : _incomingBubble,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Row(
@@ -2633,7 +2659,7 @@ class _GroupChatViewState extends State<GroupChatView> {
         width: 230,
         padding: const EdgeInsets.fromLTRB(10, 8, 12, 6),
         decoration: BoxDecoration(
-          color: isMine ? _bubbleBlue : _incomingBubble,
+          color: isMine ? _bubblePink : _incomingBubble,
           borderRadius: BorderRadius.circular(18),
         ),
         child: VoiceBubble(
@@ -2723,7 +2749,7 @@ class _GroupChatViewState extends State<GroupChatView> {
       body = Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
         decoration: BoxDecoration(
-          color: isMine ? _bubbleBlue : _incomingBubble,
+          color: isMine ? _bubblePink : _incomingBubble,
           borderRadius: BorderRadius.circular(18),
         ),
         child: IntrinsicWidth(

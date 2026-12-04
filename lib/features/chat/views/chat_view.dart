@@ -4,6 +4,7 @@ import 'package:edunest_app/features/chat/views/chat_profile_view.dart';
 import 'package:edunest_app/features/chat/widgets/chat_extras.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:edunest_app/features/profile/presentation/pages/view_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,6 +16,7 @@ import '../models/message_model.dart';
 import '../services/chat_service.dart';
 import '../services/chat_block_ext.dart'; // NEW
 import '../widgets/blocked_bar.dart';
+import '../widgets/chat_palette.dart';
 import '../widgets/chat_input_field.dart';
 import '../widgets/group_avatar.dart';
 import '../widgets/message_options.dart';
@@ -27,15 +29,16 @@ import '../widgets/forward_contact_sheet.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit/zego_uikit.dart';
 
-// Color of the delete dialog (change this one line to recolor it).
-const Color _kDeleteColor = Color(0xFFC2674B); // warm terracotta
+// EduNest BBU color palette
+const Color _kDeleteColor = Color(0xFFD9534F);
+const Color _kIconColor = Color(0xFF153D70);
+const Color _kPlum = Color(0xFF153D70);
+const Color _kFileColor = Color(0xFF153D70);
 
-// App-bar icon color (your own 140,90,90 rose-brown, kept from your old file)
-const Color _kIconColor = Color.fromARGB(255, 140, 90, 90);
-// Plum used for your sent file bubble / picker icons (was blue)
-const Color _kPlum = Color(0xFF6B4A5B);
-// Color of YOUR file bubble (change this one line to recolor it)
-const Color _kFileColor = Color(0xFF2563EB); // same blue as your text bubbles
+const Color _kNavy = Color(0xFF153D70);
+const Color _kLightBlue = Color(0xFFEAF2FA);
+const Color _kDarkSlate = Color(0xFF263747);
+const Color _kWhite = Color(0xFFFFFFFF);
 
 class ChatView extends StatefulWidget {
   final String currentUserId;
@@ -259,7 +262,7 @@ class _ChatViewState extends State<ChatView> {
                 backgroundColor: colors.primaryContainer,
                 child: Icon(
                   icon,
-                  color: (missed && !isMe) ? Colors.redAccent : colors.primary,
+                   color: (missed && !isMe) ? Colors.redAccent : _kNavy,
                 ),
               ),
               const SizedBox(width: 12),
@@ -347,7 +350,7 @@ class _ChatViewState extends State<ChatView> {
       ),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isMe ? _kFileColor : colors.surfaceContainerHighest,
+        color: isMe ? _kFileColor : colors.surface,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(16),
           topRight: const Radius.circular(16),
@@ -536,9 +539,13 @@ class _ChatViewState extends State<ChatView> {
 
   Future<void> _handleForward(MessageModel message) async {
     showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
+  context: context,
+  backgroundColor: ChatPalette.of(context).surface,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(
+      top: Radius.circular(20),
+    ),
+  ),
       builder: (modalContext) => ForwardContactSheet(
         currentUserId: widget.currentUserId,
         onSelectUser: (targetUserId, targetUserName) async {
@@ -884,57 +891,69 @@ class _ChatViewState extends State<ChatView> {
       child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: _receiverProfileStream,
         builder: (context, snapshot) {
-          final colors = Theme.of(context).colorScheme;
+          final palette = ChatPalette.of(context);
           final profile = snapshot.data?.data();
           final receiverName = _receiverDisplayName(profile);
           final receiverPhotoUrl = _receiverPhotoUrl(profile);
 
           return AppBar(
-            backgroundColor: colors.surface,
+            backgroundColor: palette.surface,
             elevation: 0,
             leading: IconButton(
-              icon: Icon(Icons.arrow_back, color: colors.onSurface),
+              icon: Icon(Icons.arrow_back, color: _kNavy),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Row(
-              children: [
-                GroupAvatar(
-                  name: receiverName,
-                  photoUrl: receiverPhotoUrl,
-                  radius: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        receiverName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        // Warmer, rounder font + dark plum instead of cold black
-                        style: GoogleFonts.nunito(
-                          color: const Color(0xFF3A2A32),
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      if (snapshot.hasError)
-                        const Text(
-                          'Unable to load profile',
-                          style: TextStyle(
-                            color: Colors.redAccent,
-                            fontSize: 11,
-                          ),
-                        )
-                      else
-                        PresenceLabel(userId: widget.receiverId),
-                    ],
+            title: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ViewProfile(
+                    uid: widget.receiverId,
+                    onDrawerOpened: null,
+                    onDrawerClosed: null,
                   ),
                 ),
-              ],
+              ),
+              child: Row(
+                children: [
+                  GroupAvatar(
+                    name: receiverName,
+                    photoUrl: receiverPhotoUrl,
+                    radius: 20,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          receiverName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.nunito(
+                            color: palette.ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                        if (snapshot.hasError)
+                          const Text(
+                            'Unable to load profile',
+                            style: TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 11,
+                            ),
+                          )
+                        else
+                          PresenceLabel(userId: widget.receiverId),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             actions: [
               // CHANGED: disabled if blocked in either direction
@@ -1013,6 +1032,7 @@ class _ChatViewState extends State<ChatView> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     if (!_isSessionValid) {
       return Scaffold(
@@ -1035,7 +1055,7 @@ class _ChatViewState extends State<ChatView> {
     );
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: palette.canvas,
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -1188,6 +1208,7 @@ class _ChatViewState extends State<ChatView> {
   Widget _buildReplyBanner() {
     if (replyingToMessage == null) return const SizedBox.shrink();
     final colors = Theme.of(context).colorScheme;
+final palette = ChatPalette.of(context);
 
     final isReplyImage = replyingToMessage!.type == 'image';
     final isReplyAudio = replyingToMessage!.type == 'audio';
@@ -1195,7 +1216,7 @@ class _ChatViewState extends State<ChatView> {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: colors.surfaceContainerHighest,
+      color: palette.surface,
       child: Row(
         children: [
           Icon(Icons.reply, color: colors.primary, size: 20),

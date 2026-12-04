@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../widgets/chat_palette.dart';
 import '../widgets/member_profile_tile.dart';
 
 /// Lets the user pick members from people they already chat with,
@@ -134,21 +135,21 @@ class _MemberPickerViewState extends State<MemberPickerView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final palette = ChatPalette.of(context);
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: palette.canvas,
       appBar: AppBar(
-        backgroundColor: colors.surface,
+        backgroundColor: palette.canvas,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: _textDark,
+        foregroundColor: palette.ink,
         title: Text(
           'Select members',
           style: GoogleFonts.nunito(
             fontSize: 19,
             fontWeight: FontWeight.w800,
-            color: _textDark,
+            color: palette.ink,
           ),
         ),
         actions: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'chat_palette.dart';
 import '../models/message_model.dart';
 
 class ChatImageBubble extends StatelessWidget {
@@ -19,6 +20,7 @@ class ChatImageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = ChatPalette.of(context);
     return Column(
       crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
@@ -33,7 +35,7 @@ class ChatImageBubble extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border(
                 left: BorderSide(
-                  color: const Color(0xFF2563EB),
+                  color: palette.rose,
                   width: 3,
                 ),
               ),
@@ -149,7 +151,9 @@ class ChatImageBubble extends StatelessWidget {
                           Icon(
                             message.isSeen ? Icons.done_all : Icons.done,
                             size: 14,
-                            color: message.isSeen ? const Color(0xFF60A5FA) : Colors.white70,
+                            color: message.isSeen
+                                ? const Color(0xFFF2C6D6)
+                                : Colors.white70,
                           ),
                         ],
                       ],

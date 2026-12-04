@@ -118,7 +118,7 @@ class _SharedLinksListState extends State<SharedLinksList> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.link_rounded,
-                    color: Color(0xFF2563EB), size: 22),
+                    color: Color(0xFF6B4A5B), size: 22),
               ),
               title: Text(
                 _domainOf(link.url),
