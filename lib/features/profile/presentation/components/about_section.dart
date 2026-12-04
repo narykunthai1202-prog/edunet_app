@@ -50,7 +50,7 @@ class AboutSection extends StatelessWidget {
                     const SizedBox(height: 2),
 
                     Text(
-                      'Information about this user',
+                      'Some information about this user',
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onSurfaceVariant,
@@ -68,6 +68,8 @@ class AboutSection extends StatelessWidget {
             UserDetail(user: user.address, icon: Iconsax.location),
             UserDetail(user: user.dateofbirth, icon: Iconsax.cake),
             UserDetail(user: user.relationshipStatus, icon: Iconsax.heart),
+             UserDetail(user: user.phoneNumber, icon: Iconsax.call),
+             UserDetail(user: user.email, icon: Iconsax.sms),
             const SizedBox(height: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +85,7 @@ class AboutSection extends StatelessWidget {
 
                 const SizedBox(height: 2),
                 Text(
-                  'Information about this user',
+                  'Educational background at Our University',
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
@@ -97,6 +99,10 @@ class AboutSection extends StatelessWidget {
             const SizedBox(height: 12),
             // Details
             UserDetail(user: user.university, icon: Iconsax.building),
+            UserDetail(user: user.major, icon: Iconsax.book),
+            UserDetail(user: '${user.years} ${user.semester}', icon: Iconsax.calendar_1),
+           
+            const SizedBox(height: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -111,7 +117,7 @@ class AboutSection extends StatelessWidget {
 
                 const SizedBox(height: 2),
                 Text(
-                  'Information about this user',
+                  'What this user likes to do in their free time',
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
@@ -125,6 +131,8 @@ class AboutSection extends StatelessWidget {
             const SizedBox(height: 12),
             // Details
             UserDetail(user: user.hobbies, icon: Iconsax.activity),
+           
+          
           ],
         ),
       ),

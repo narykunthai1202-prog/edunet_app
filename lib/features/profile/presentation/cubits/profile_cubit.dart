@@ -57,72 +57,74 @@ class ProfileCubit extends Cubit<ProfileStates> {
   }
 
   //update bio
-  Future<void> updateProfile({
-    required String uid,
-    String? newBio,
-    String? newName,
-    String? newEmail,
-    File? image,
-    String? newDateofbirth,
-    String? newGender,
-    String? newPhoneNumber,
-    String? newAddress,
-    String? newUniversity,
-    String? newMajor,
-    String? newYears,
-    String? newSemester,
-    String? newHobbies,
-    String? newNickname,
-    String? newRelationshipStatus,
-  }) async {
-    emit(ProfileLoading());
+  
+Future<void> updateProfile({
+  required String uid,
+  String? newBio,
+  String? newName,
+  String? newEmail,
+  File? image,
+  String? newDateofbirth,
+  String? newGender,
+  String? newPhoneNumber,
+  String? newAddress,
+  String? newUniversity,
+  String? newMajor,
+  String? newYears,
+  String? newSemester,
+  String? newHobbies,
+  String? newNickname,
+  String? newRelationshipStatus,
+}) async {
+  emit(ProfileLoading());
 
-    try {
-      // Fetch current profile
-      final currentUser = await profileRepo.fetchUserProfile(uid);
+  try {
+    // 1. Fetch existing profile
+    final existingUser = await profileRepo.fetchUserProfile(uid);
 
-      if (currentUser == null) {
-        emit(ProfileError("Failed to fetch user"));
-        return;
-      }
-
-      // Keep old image unless a new one is selected
-      String imageUrl = currentUser.profileImageUrl;
-
-      if (image != null) {
-        print("Uploading image...");
-        imageUrl = await profileRepo.uploadProfileImage(image);
-        print("Cloudinary URL: $imageUrl");
-      } else {
-        print("No image selected");
-      }
-      // Create updated profile
-      final updatedProfile = currentUser.copyWith(
-        newName: newName ?? currentUser.name,
-        newEmail: newEmail ?? currentUser.email,
-        newBio: newBio ?? currentUser.bio,
-        newProfileImageUrl: imageUrl,
-        newDateofbirth: newDateofbirth ?? currentUser.dateofbirth,
-        newGender: newGender ?? currentUser.gender,
-        newPhoneNumber: newPhoneNumber ?? currentUser.phoneNumber,
-        newAddress: newAddress ?? currentUser.address,
-        newUniversity: newUniversity ?? currentUser.university,
-        newMajor: newMajor ?? currentUser.major,
-        newYears: newYears ?? currentUser.years,
-        newSemester: newSemester ?? currentUser.semester,
-        newHobbies: newHobbies ?? currentUser.hobbies,
-        newNickname: newNickname ?? currentUser.nickname,
-        newRelationshipStatus:
-            newRelationshipStatus ?? currentUser.relationshipStatus,
-      );
-
-      await profileRepo.updateProfile(updatedProfile);
-
-      await fetchUserProfile(uid);
-    } catch (e) {
-      emit(ProfileError(e.toString()));
+    if (existingUser == null) {
+      emit(ProfileError('Failed to fetch user'));
+      return;
     }
+
+    // 2. Keep existing image unless a new image is selected
+    String imageUrl = existingUser.profileImageUrl;
+
+    if (image != null) {
+      imageUrl = await profileRepo.uploadProfileImage(image);
+    }
+
+    // 3. Create updated profile
+    final updatedProfile = existingUser.copyWith(
+      newName: newName ?? existingUser.name,
+      newEmail: newEmail ?? existingUser.email,
+      newBio: newBio ?? existingUser.bio,
+      newProfileImageUrl: imageUrl,
+      newDateofbirth: newDateofbirth ?? existingUser.dateofbirth,
+      newGender: newGender ?? existingUser.gender,
+      newPhoneNumber: newPhoneNumber ?? existingUser.phoneNumber,
+      newAddress: newAddress ?? existingUser.address,
+      newUniversity: newUniversity ?? existingUser.university,
+      newMajor: newMajor ?? existingUser.major,
+      newYears: newYears ?? existingUser.years,
+      newSemester: newSemester ?? existingUser.semester,
+      newHobbies: newHobbies ?? existingUser.hobbies,
+      newNickname: newNickname ?? existingUser.nickname,
+      newRelationshipStatus:
+          newRelationshipStatus ?? existingUser.relationshipStatus,
+    );
+
+    // 4. Save to Firestore
+    await profileRepo.updateProfile(updatedProfile);
+
+    // 5. Emit updated profile directly
+    // No second fetch and no second ProfileLoading state.
+    emit(ProfileLoaded(updatedProfile));
+
+  } catch (e) {
+    emit(ProfileError('Failed to update profile: $e'));
   }
+}
 
   Future<void> toggleFollow(String currentUserid, String targetUserId) async {
     try {

@@ -182,16 +182,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       return;
     }
 
-    if (university.isEmpty) {
-      _showError('Please select your BBU campus.');
-      return;
-    }
-
-    if (major.isEmpty) {
-      _showError('Please select your major.');
-      return;
-    }
-
     context.read<ProfileCubit>().updateProfile(
       uid: widget.user.uid,
       newName: name,
@@ -416,10 +406,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
     });
   }
 
-  // =========================================================
-  // SEMESTER
-  // =========================================================
-
   Future<void> _selectSemester() async {
     final result = await _showSelection(
       title: 'Select Semester',
@@ -437,10 +423,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       selectedSemester = result;
     });
   }
-
-  // =========================================================
-  // HOBBIES
-  // =========================================================
 
   Future<void> _selectHobbies() async {
     final hobbies = [
@@ -577,6 +559,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
             title: Text(title),
             content: TextField(
               controller: controller,
+              autofocus: true,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.done,
               decoration: InputDecoration(
                 hintText: 'Enter $title',
               ),
@@ -612,6 +597,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       listener: (context, state) {
         if (state is ProfileLoaded) {
           Navigator.pop(context);
+        } else if (state is ProfileError) {
+          _showError(state.message);
         }
       },
       builder: (context, state) {
@@ -634,10 +621,6 @@ class _EditProfilePageState extends State<EditProfilePage> {
       },
     );
   }
-
-  // =========================================================
-  // MAIN EDIT PROFILE PAGE
-  // =========================================================
 
   Widget buildEditPage() {
     final isDark =
@@ -831,7 +814,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
             _settingTile(
               icon: Iconsax.building,
-              title: 'University / Campus *',
+              title: 'University / Campus',
               value: selectedUniversity.isEmpty
                   ? 'Select BBU campus'
                   : selectedUniversity,
@@ -840,7 +823,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
             _settingTile(
               icon: Iconsax.book,
-              title: 'Major *',
+              title: 'Major',
               value: selectedMajor.isEmpty
                   ? 'Select your major'
                   : selectedMajor,
