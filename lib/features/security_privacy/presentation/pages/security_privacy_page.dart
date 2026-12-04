@@ -27,6 +27,7 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
     'allowTagging': true,
   };
   bool _isLoading = true;
+  String? _loadError;
 
   User? get _firebaseUser => FirebaseAuth.instance.currentUser;
   bool get _isGoogleUser =>
@@ -74,7 +75,21 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
 
   Future<void> _loadPrivacySettings() async {
     final uid = _firebaseUser?.uid;
-    if (uid == null) return;
+    if (!_isLoading) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
+
+    if (uid == null) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = 'Please sign in to manage privacy settings.';
+      });
+      return;
+    }
 
     try {
       final settings = await _repo.fetchPrivacySettings(uid);
@@ -82,10 +97,15 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
       setState(() {
         _privacySettings = settings;
         _isLoading = false;
+        _loadError = null;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      debugPrint('Failed to load privacy settings: $error');
+      setState(() {
+        _isLoading = false;
+        _loadError = 'Unable to load privacy settings. Please try again.';
+      });
     }
   }
 
@@ -184,7 +204,17 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
   }
 
   void _openBlockedUsers() {
-    final uid = _firebaseUser?.uid ?? '';
+    final uid =
+        context.read<AuthCubit>().currentUser?.uid ?? _firebaseUser?.uid;
+    if (uid == null || uid.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please sign in again to view blocked users.'),
+        ),
+      );
+      return;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -233,6 +263,34 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator(color: colorScheme.primary))
+          : _loadError != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Iconsax.shield_cross,
+                      size: 40,
+                      color: colorScheme.error,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _loadError!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: colorScheme.onSurface),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: _loadPrivacySettings,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Try again'),
+                    ),
+                  ],
+                ),
+              ),
+            )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20.0),
               child: Column(
@@ -439,8 +497,8 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
                       const Divider(height: 1),
                       _settingsTile(
                         icon: Iconsax.user_minus,
-                        title: 'Reported Content',
-                        subtitle: 'Review and manage unblocking peers',
+                        title: 'Blocked Users',
+                        subtitle: 'Review and manage blocked users',
                         onTap: _openBlockedUsers,
                       ),
                     ],
@@ -517,7 +575,12 @@ class _SecurityPrivacyPageState extends State<SecurityPrivacyPage>
           ),
         ],
       ),
-      child: Column(children: children),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      ),
     );
   }
 

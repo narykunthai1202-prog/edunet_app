@@ -15,16 +15,6 @@ class FaqTile extends StatefulWidget {
 
 class _FaqTileState extends State<FaqTile> with SingleTickerProviderStateMixin {
   bool _isExpanded = false;
-  bool _isVoting = false;
-
-  Future<void> _submitVote(bool isHelpful) async {
-    setState(() => _isVoting = true);
-    try {
-      await widget.onVote(isHelpful);
-    } finally {
-      if (mounted) setState(() => _isVoting = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,75 +41,79 @@ class _FaqTileState extends State<FaqTile> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
-      child: Theme(
-        data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: _isExpanded,
-          onExpansionChanged: (expanded) {
-            setState(() {
-              _isExpanded = expanded;
-            });
-          },
-          tilePadding: const EdgeInsets.symmetric(
-            horizontal: 18.0,
-            vertical: 8.0,
-          ),
-          childrenPadding: const EdgeInsets.fromLTRB(18.0, 0.0, 18.0, 16.0),
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: colorScheme.primary.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            initiallyExpanded: _isExpanded,
+            onExpansionChanged: (expanded) {
+              setState(() {
+                _isExpanded = expanded;
+              });
+            },
+            tilePadding: const EdgeInsets.symmetric(
+              horizontal: 18.0,
+              vertical: 8.0,
             ),
-            child: Icon(
-              Iconsax.message_question,
-              color: colorScheme.primary,
-              size: 20,
-            ),
-          ),
-          title: Text(
-            widget.item.question,
-            style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w600,
-              color: colorScheme.inversePrimary,
-              height: 1.35,
-            ),
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Text(
-              widget.item.category,
-              style: TextStyle(
-                fontSize: 12,
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
+            childrenPadding: const EdgeInsets.fromLTRB(18.0, 0.0, 18.0, 16.0),
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Iconsax.message_question,
+                color: colorScheme.primary,
+                size: 20,
               ),
             ),
-          ),
-          trailing: AnimatedRotation(
-            turns: _isExpanded ? 0.5 : 0.0,
-            duration: const Duration(milliseconds: 250),
-            child: Icon(
-              Icons.keyboard_arrow_down_rounded,
-              color: colorScheme.inversePrimary,
-              size: 24,
+            title: Text(
+              widget.item.question,
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.inversePrimary,
+                height: 1.35,
+              ),
             ),
-          ),
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4.0),
               child: Text(
-                widget.item.answer,
+                widget.item.category,
                 style: TextStyle(
-                  fontSize: 14,
-                  height: 1.5,
-                  color: colorScheme.inversePrimary.withValues(alpha: 0.85),
+                  fontSize: 12,
+                  color: colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            
-          ],
+            trailing: AnimatedRotation(
+              turns: _isExpanded ? 0.5 : 0.0,
+              duration: const Duration(milliseconds: 250),
+              child: Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: colorScheme.inversePrimary,
+                size: 24,
+              ),
+            ),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.item.answer,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.5,
+                    color: colorScheme.inversePrimary.withValues(alpha: 0.85),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:edunest_app/core/services/cloudinary_deletion_service.dart';
 import 'package:edunest_app/features/post/domain/entities/comment.dart';
 import 'package:edunest_app/features/post/domain/entities/post.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../domain/repos/post_repos.dart';
 
@@ -10,6 +11,75 @@ class FirebasePostRepo implements PostRepo {
   final CollectionReference postscollection = FirebaseFirestore.instance
       .collection('posts');
   final usercollection = FirebaseFirestore.instance.collection('users');
+
+  String? get _currentViewerId => FirebaseAuth.instance.currentUser?.uid;
+
+  Future<List<Post>> _filterBlockedPosts(
+    List<Post> posts,
+    String? viewerUserId,
+  ) async {
+    if (viewerUserId == null || viewerUserId.isEmpty || posts.isEmpty) {
+      return posts;
+    }
+
+    final blockedByViewer = await usercollection
+        .doc(viewerUserId)
+        .collection('blocked')
+        .get();
+    final blockedUserIds = blockedByViewer.docs.map((doc) => doc.id).toSet();
+    final authorIds = posts
+        .map((post) => post.userId)
+        .where(
+          (authorId) =>
+              authorId.isNotEmpty &&
+              authorId != viewerUserId &&
+              !blockedUserIds.contains(authorId),
+        )
+        .toSet();
+    final blockedByAuthors = <String>{};
+
+    await Future.wait(
+      authorIds.map((authorId) async {
+        final blockDoc = await usercollection
+            .doc(authorId)
+            .collection('blocked')
+            .doc(viewerUserId)
+            .get();
+        if (blockDoc.exists) blockedByAuthors.add(authorId);
+      }),
+    );
+
+    return posts
+        .where(
+          (post) =>
+              post.userId == viewerUserId ||
+              (!blockedUserIds.contains(post.userId) &&
+                  !blockedByAuthors.contains(post.userId)),
+        )
+        .toList();
+  }
+
+  Future<bool> _isBlockedEitherWay(
+    String firstUserId,
+    String secondUserId,
+  ) async {
+    if (firstUserId == secondUserId) return false;
+
+    final blockDocs = await Future.wait([
+      usercollection
+          .doc(firstUserId)
+          .collection('blocked')
+          .doc(secondUserId)
+          .get(),
+      usercollection
+          .doc(secondUserId)
+          .collection('blocked')
+          .doc(firstUserId)
+          .get(),
+    ]);
+    return blockDocs.any((doc) => doc.exists);
+  }
+
   @override
   Future<void> createPost(Post post) async {
     try {
@@ -163,7 +233,7 @@ class FirebasePostRepo implements PostRepo {
       }
 
       likedPosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      return likedPosts;
+      return await _filterBlockedPosts(likedPosts, userId);
     } catch (e) {
       throw Exception('Failed to fetch liked posts: $e');
     }
@@ -181,7 +251,7 @@ class FirebasePostRepo implements PostRepo {
           .where((post) => !post.isDeleted)
           .toList();
 
-      return allPosts;
+      return await _filterBlockedPosts(allPosts, _currentViewerId);
     } catch (e) {
       throw Exception('Failed to fetch posts: $e');
     }
@@ -197,7 +267,9 @@ class FirebasePostRepo implements PostRepo {
     );
     data['id'] ??= postSnapshot.id;
     final post = Post.fromJson(data);
-    return post.isDeleted ? null : post;
+    if (post.isDeleted) return null;
+    final visiblePosts = await _filterBlockedPosts([post], _currentViewerId);
+    return visiblePosts.isEmpty ? null : post;
   }
 
   @override
@@ -222,7 +294,8 @@ class FirebasePostRepo implements PostRepo {
         return Post.fromJson(data);
       }).toList();
       userPosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      return userPosts.where((post) => !post.isDeleted).toList();
+      final activePosts = userPosts.where((post) => !post.isDeleted).toList();
+      return await _filterBlockedPosts(activePosts, _currentViewerId);
     } catch (e) {
       throw Exception('Failed to fetch posts by userId: $e');
     }
@@ -370,7 +443,7 @@ class FirebasePostRepo implements PostRepo {
       // Newest posts first
       followingPosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
-      return followingPosts;
+      return await _filterBlockedPosts(followingPosts, userId);
     } catch (e) {
       throw Exception('Failed to fetch posts by following: $e');
     }
@@ -398,7 +471,7 @@ class FirebasePostRepo implements PostRepo {
           .toList();
 
       posts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-      return posts;
+      return await _filterBlockedPosts(posts, _currentViewerId);
     } catch (e) {
       print('🔥 FETCH PUBLIC POSTS ERROR: $e');
       throw Exception('Failed to fetch posts by public: $e');
@@ -510,7 +583,7 @@ class FirebasePostRepo implements PostRepo {
       // Newest saved posts first
       savedPosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
-      return savedPosts;
+      return await _filterBlockedPosts(savedPosts, userId);
     } catch (e) {
       throw Exception('Failed to fetch saved posts: $e');
     }
@@ -522,6 +595,11 @@ class FirebasePostRepo implements PostRepo {
     String? viewerUserId,
   ) async {
     try {
+      if (viewerUserId != null &&
+          await _isBlockedEitherWay(viewerUserId, profileUserId)) {
+        return [];
+      }
+
       final postSnapshot = await postscollection
           .where('userId', isEqualTo: profileUserId)
           .get();

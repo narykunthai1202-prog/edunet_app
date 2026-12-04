@@ -109,6 +109,18 @@ class _ChatListViewState extends State<ChatListView>
 
   bool _isGroup(Map<String, dynamic> d) => d['isGroup'] == true;
 
+  bool _isBlockedConversation(
+    Map<String, dynamic> data,
+    Set<String> blockedUserIds,
+  ) {
+    if (_isGroup(data)) return false;
+
+    final peerId = _targetId(data);
+    return blockedUserIds.contains(peerId) ||
+        data['blockedBy_$_currentUserId'] == true ||
+        data['blockedBy_$peerId'] == true;
+  }
+
   /// Groups use their document id; 1-to-1 chats use the sorted user ids.
   String _chatIdFor(String docId, Map<String, dynamic> d) =>
       _isGroup(d) ? docId : _buildChatId(_targetId(d));
@@ -201,103 +213,147 @@ class _ChatListViewState extends State<ChatListView>
               builder: (context, settingsSnap) {
                 final settings = settingsSnap.data ?? {};
 
-                return StreamBuilder<QuerySnapshot>(
+                return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
                   stream: FirebaseFirestore.instance
-                      .collection('chats')
-                      .where('participants', arrayContains: _currentUserId)
+                      .collection('users')
+                      .doc(_currentUserId)
                       .snapshots(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(child: Text('Error: ${snapshot.error}'));
+                  builder: (context, blockedUsersSnapshot) {
+                    if (blockedUsersSnapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          'Error loading blocked users: '
+                          '${blockedUsersSnapshot.error}',
+                        ),
+                      );
                     }
-                    if (snapshot.connectionState == ConnectionState.waiting) {
+                    if (blockedUsersSnapshot.connectionState ==
+                        ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
                     }
 
-                    final chatDocs = snapshot.data?.docs ?? [];
+                    final blockedUsers = blockedUsersSnapshot.data
+                        ?.data()?['blockedUsers'];
+                    final blockedUserIds = blockedUsers is Iterable
+                        ? blockedUsers.whereType<String>().toSet()
+                        : <String>{};
 
-                    // Every chat that was not deleted (used for the counts)
-                    final base = chatDocs.where((doc) {
-                      final data = doc.data() as Map<String, dynamic>;
-                      final s =
-                          settings[_chatIdFor(doc.id, data)] ??
-                          <String, dynamic>{};
-                      return s['deleted'] != true;
-                    }).toList();
+                    return StreamBuilder<QuerySnapshot>(
+                      stream: FirebaseFirestore.instance
+                          .collection('chats')
+                          .where('participants', arrayContains: _currentUserId)
+                          .snapshots(),
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(
+                            child: Text('Error: ${snapshot.error}'),
+                          );
+                        }
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
 
-                    final unreadChats = base
-                        .where(
-                          (d) =>
-                              _unreadOf(d.data() as Map<String, dynamic>) > 0,
-                        )
-                        .length;
-                    final favoriteChats = base.where((d) {
-                      final data = d.data() as Map<String, dynamic>;
-                      return settings[_chatIdFor(d.id, data)]?['favorite'] ==
-                          true;
-                    }).length;
+                        final chatDocs = snapshot.data?.docs ?? [];
 
-                    // Filter by search + active tab
-                    final visible = base.where((doc) {
-                      final data = doc.data() as Map<String, dynamic>;
-                      final targetUserId = _isGroup(data)
-                          ? ''
-                          : _targetId(data);
-                      final chatId = _chatIdFor(doc.id, data);
-                      final s = settings[chatId] ?? <String, dynamic>{};
+                        // Keep blocked one-to-one chats out of every tab and count.
+                        final base = chatDocs.where((doc) {
+                          final data = doc.data() as Map<String, dynamic>;
+                          final s =
+                              settings[_chatIdFor(doc.id, data)] ??
+                              <String, dynamic>{};
+                          return s['deleted'] != true &&
+                              !_isBlockedConversation(data, blockedUserIds);
+                        }).toList();
 
-                      final String realName = _nameFor(data);
-                      final String nick = ((s['nickname'] as String?) ?? '')
-                          .trim();
+                        final unreadChats = base
+                            .where(
+                              (d) =>
+                                  _unreadOf(d.data() as Map<String, dynamic>) >
+                                  0,
+                            )
+                            .length;
+                        final favoriteChats = base.where((d) {
+                          final data = d.data() as Map<String, dynamic>;
+                          return settings[_chatIdFor(
+                                d.id,
+                                data,
+                              )]?['favorite'] ==
+                              true;
+                        }).length;
 
-                      // Search matches nickname, real name, or user id
-                      if (_searchQuery.isNotEmpty &&
-                          !realName.toLowerCase().contains(_searchQuery) &&
-                          !targetUserId.toLowerCase().contains(_searchQuery) &&
-                          !nick.toLowerCase().contains(_searchQuery)) {
-                        return false;
-                      }
-                      if (_activeTab == 'Favorites' && s['favorite'] != true) {
-                        return false;
-                      }
-                      if (_activeTab == 'Unread' && _unreadOf(data) == 0) {
-                        return false;
-                      }
-                      return true;
-                    }).toList();
+                        // Filter by search + active tab
+                        final visible = base.where((doc) {
+                          final data = doc.data() as Map<String, dynamic>;
+                          final targetUserId = _isGroup(data)
+                              ? ''
+                              : _targetId(data);
+                          final chatId = _chatIdFor(doc.id, data);
+                          final s = settings[chatId] ?? <String, dynamic>{};
 
-                    // Sort: pinned first, then most recent
-                    visible.sort((a, b) {
-                      final aData = a.data() as Map<String, dynamic>;
-                      final bData = b.data() as Map<String, dynamic>;
-                      final aPinned =
-                          settings[_chatIdFor(a.id, aData)]?['pinned'] == true
-                          ? 0
-                          : 1;
-                      final bPinned =
-                          settings[_chatIdFor(b.id, bData)]?['pinned'] == true
-                          ? 0
-                          : 1;
-                      if (aPinned != bPinned) return aPinned.compareTo(bPinned);
+                          final String realName = _nameFor(data);
+                          final String nick = ((s['nickname'] as String?) ?? '')
+                              .trim();
 
-                      final aTime = aData['lastMessageTime'] as Timestamp?;
-                      final bTime = bData['lastMessageTime'] as Timestamp?;
-                      if (aTime == null) return 1;
-                      if (bTime == null) return -1;
-                      return bTime.compareTo(aTime);
-                    });
+                          // Search matches nickname, real name, or user id.
+                          if (_searchQuery.isNotEmpty &&
+                              !realName.toLowerCase().contains(_searchQuery) &&
+                              !targetUserId.toLowerCase().contains(
+                                _searchQuery,
+                              ) &&
+                              !nick.toLowerCase().contains(_searchQuery)) {
+                            return false;
+                          }
+                          if (_activeTab == 'Favorites' &&
+                              s['favorite'] != true) {
+                            return false;
+                          }
+                          if (_activeTab == 'Unread' && _unreadOf(data) == 0) {
+                            return false;
+                          }
+                          return true;
+                        }).toList();
 
-                    return Column(
-                      children: [
-                        _chips(base.length, unreadChats, favoriteChats),
-                        Expanded(
-                          child: _content(
-                            allEmpty: base.isEmpty,
-                            visible: visible,
-                            settings: settings,
-                          ),
-                        ),
-                      ],
+                        // Sort: pinned first, then most recent.
+                        visible.sort((a, b) {
+                          final aData = a.data() as Map<String, dynamic>;
+                          final bData = b.data() as Map<String, dynamic>;
+                          final aPinned =
+                              settings[_chatIdFor(a.id, aData)]?['pinned'] ==
+                                  true
+                              ? 0
+                              : 1;
+                          final bPinned =
+                              settings[_chatIdFor(b.id, bData)]?['pinned'] ==
+                                  true
+                              ? 0
+                              : 1;
+                          if (aPinned != bPinned) {
+                            return aPinned.compareTo(bPinned);
+                          }
+
+                          final aTime = aData['lastMessageTime'] as Timestamp?;
+                          final bTime = bData['lastMessageTime'] as Timestamp?;
+                          if (aTime == null) return 1;
+                          if (bTime == null) return -1;
+                          return bTime.compareTo(aTime);
+                        });
+
+                        return Column(
+                          children: [
+                            _chips(base.length, unreadChats, favoriteChats),
+                            Expanded(
+                              child: _content(
+                                allEmpty: base.isEmpty,
+                                visible: visible,
+                                settings: settings,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 );

@@ -29,6 +29,8 @@ class _OtherViewProfileState extends State<OtherViewProfile> {
   bool _loading = true;
   String? _error;
   bool _showPosts = true;
+  bool _blockedByMe = false;
+  bool _blockedMe = false;
   bool get _canViewAbout {
     if (_user == null) return false;
 
@@ -111,6 +113,25 @@ class _OtherViewProfileState extends State<OtherViewProfile> {
   int _postCount = 0;
   Future<void> _loadProfile() async {
     try {
+      final currentUid = context.read<AuthCubit>().currentUser?.uid;
+      if (currentUid != null && currentUid != widget.uid) {
+        final blockStatuses = await Future.wait([
+          _privacyRepo.isBlockedBy(currentUid, widget.uid),
+          _privacyRepo.isBlockedBy(widget.uid, currentUid),
+        ]);
+        if (!mounted) return;
+
+        if (blockStatuses.any((blocked) => blocked)) {
+          setState(() {
+            _blockedByMe = blockStatuses[0];
+            _blockedMe = blockStatuses[1];
+            _loading = false;
+            _user = null;
+          });
+          return;
+        }
+      }
+
       final user = await profilecubit.getUserProfile(widget.uid);
 
       if (user == null) {
@@ -135,6 +156,8 @@ class _OtherViewProfileState extends State<OtherViewProfile> {
 
       setState(() {
         _user = user;
+        _blockedByMe = false;
+        _blockedMe = false;
         _postCount = postCount;
         _profileVisibility = settings['profileVisibility'] ?? 'Public';
         _loading = false;
@@ -150,11 +173,118 @@ class _OtherViewProfileState extends State<OtherViewProfile> {
     }
   }
 
+  Future<void> _confirmBlockUser() async {
+    final currentUid = context.read<AuthCubit>().currentUser?.uid;
+    if (currentUid == null || currentUid == widget.uid) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Block this user?'),
+        content: const Text(
+          'You will no longer be able to view each other\'s profiles or posts, '
+          'or message each other. You can unblock them later in Privacy and Security.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Block'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final targetUser = _user;
+      if (targetUser == null) return;
+      await _privacyRepo.blockUser(currentUid, targetUser);
+      if (!mounted) return;
+      setState(() {
+        _blockedByMe = true;
+        _blockedMe = false;
+        _user = null;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('User blocked.')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to block user: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _unblockUser() async {
+    final currentUid = context.read<AuthCubit>().currentUser?.uid;
+    if (currentUid == null) return;
+
+    try {
+      await _privacyRepo.unblockUser(currentUid, widget.uid);
+      if (!mounted) return;
+      setState(() {
+        _blockedByMe = false;
+        _loading = true;
+      });
+      await _loadProfile();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to unblock user: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentUid = context.read<AuthCubit>().currentUser?.uid;
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_blockedByMe || _blockedMe) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Iconsax.arrow_left),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.block, size: 42),
+                const SizedBox(height: 12),
+                Text(
+                  _blockedByMe
+                      ? 'You blocked this user'
+                      : 'This profile is unavailable',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (_blockedByMe) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed: _unblockUser,
+                    child: const Text('Unblock'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
     }
     if (_error != null || _user == null) {
       return Scaffold(body: Center(child: Text('Error: $_error')));
@@ -185,6 +315,9 @@ class _OtherViewProfileState extends State<OtherViewProfile> {
                   usernickname: user.nickname,
                   major: user.major,
                   onpressed: followButtonPresssed,
+                  onBlock: currentUid == null || currentUid == user.uid
+                      ? null
+                      : _confirmBlockUser,
                   onMessage: _openChat,
 
                   // Current user follows the other user

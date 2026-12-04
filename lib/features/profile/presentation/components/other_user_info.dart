@@ -15,6 +15,7 @@ class OtherUserInfo extends StatefulWidget {
   final String usernickname;
   final String major;
   final void Function()? onpressed;
+  final VoidCallback? onBlock;
   final VoidCallback? onMessage;
   final VoidCallback? onTapFollowers;
   final VoidCallback? onTapFollowing;
@@ -34,6 +35,7 @@ class OtherUserInfo extends StatefulWidget {
     required this.userbios,
     required this.usernickname,
     required this.onpressed,
+    this.onBlock,
     this.onMessage,
     required this.isfollow,
     required this.major,
@@ -143,22 +145,37 @@ class _OtherUserInfoState extends State<OtherUserInfo> {
                           onSelected: (value) async {
                             if (value == 'report') {
                               showReportAccountDialog();
+                            } else if (value == 'block') {
+                              widget.onBlock?.call();
                             }
                           },
-                          itemBuilder: (context) {
-                            return [
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: 'report',
+                              child: Row(
+                                children: [
+                                  Icon(Iconsax.flag, size: 19),
+                                  SizedBox(width: 10),
+                                  Text('Report'),
+                                ],
+                              ),
+                            ),
+                            if (widget.onBlock != null)
                               const PopupMenuItem(
-                                value: 'report',
+                                value: 'block',
                                 child: Row(
                                   children: [
-                                    Icon(Iconsax.flag, size: 19),
+                                    Icon(
+                                      Icons.block,
+                                      size: 19,
+                                      color: Colors.red,
+                                    ),
                                     SizedBox(width: 10),
-                                    Text('Report'),
+                                    Text('Block'),
                                   ],
                                 ),
                               ),
-                            ];
-                          },
+                          ],
                         ),
                       ],
                     ),
